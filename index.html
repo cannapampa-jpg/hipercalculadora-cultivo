@@ -4,809 +4,538 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Hipercalculadora de cultivo | Cannabis medicinal</title>
- <link rel="icon" type="image/x-icon" href="favicon.ico">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
-  * { box-sizing: border-box; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-    max-width: 720px;
-    margin: 0 auto;
-    padding: 24px 16px 60px;
-    background: #f7f8f6;
-    color: #23261f;
-    line-height: 1.5;
-  }
-  h1 { font-size: 22px; margin: 0 0 4px; }
-  .subtitle { color: #5a5f52; font-size: 14px; margin: 0 0 28px; }
-  .card {
-    background: #fff;
-    border: 1px solid #e2e4dd;
-    border-radius: 12px;
-    padding: 20px;
-    margin-bottom: 18px;
-  }
-  .card h2 {
-    font-size: 15px;
-    text-transform: uppercase;
-    letter-spacing: .04em;
-    color: #0f6e56;
-    margin: 0 0 16px;
-  }
-  label { display: block; font-size: 13px; font-weight: 600; margin: 14px 0 5px; color: #3a3d34; }
-  label:first-child { margin-top: 0; }
-  select, input[type=number], input[type=text] {
-    width: 100%;
-    padding: 9px 10px;
-    border: 1px solid #cfd2c8;
-    border-radius: 8px;
-    font-size: 14px;
-    background: #fff;
-    color: #23261f;
-  }
-  .row { display: flex; gap: 12px; }
-  .row > div { flex: 1; }
-  .radio-group { display: flex; gap: 10px; margin-top: 4px; }
-  .radio-opt {
-    flex: 1;
-    border: 1px solid #cfd2c8;
-    border-radius: 8px;
-    padding: 10px;
-    text-align: center;
-    cursor: pointer;
-    font-size: 14px;
-    user-select: none;
-  }
-  .radio-opt.active { border-color: #0f6e56; background: #e1f5ee; color: #085041; font-weight: 600; }
-  .hint { font-size: 12px; color: #7a7e70; margin-top: 4px; }
-  button.calc {
-    width: 100%;
-    padding: 14px;
-    background: #0f6e56;
-    color: #fff;
-    border: none;
-    border-radius: 8px;
-    font-size: 15px;
-    font-weight: 600;
-    cursor: pointer;
-    margin-top: 6px;
-  }
-  button.calc:hover { background: #085041; }
-  .hidden { display: none !important; }
-  #resultado { margin-top: 20px; }
-  .semaforo {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 18px;
-    font-weight: 700;
-    padding: 14px 16px;
-    border-radius: 10px;
-    margin-bottom: 14px;
-  }
-  .sem-verde { background: #eaf3de; color: #27500a; }
-  .sem-amarillo { background: #faeeda; color: #633806; }
-  .sem-rojo { background: #fcebeb; color: #501313; }
-  .confianza { font-size: 12px; font-weight: 400; opacity: .8; margin-left: auto; }
-  .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
-  .metric { background: #f1f3ec; border-radius: 8px; padding: 12px 14px; }
-  .metric .label { font-size: 12px; color: #5a5f52; }
-  .metric .value { font-size: 19px; font-weight: 700; margin-top: 2px; }
-  .config-list { list-style: none; padding: 0; margin: 0 0 14px; }
-  .config-list li { padding: 6px 0; border-bottom: 1px solid #edeee8; font-size: 14px; }
-  .config-list li:last-child { border-bottom: none; }
-  .aviso {
-    background: #fcebeb;
-    color: #501313;
-    border-radius: 8px;
-    padding: 12px 14px;
-    font-size: 14px;
-    margin-bottom: 14px;
-  }
-  .btn-formulador {
-    display: inline-block;
-    margin-top: 4px;
-    padding: 10px 16px;
-    background: #fff;
-    border: 1px solid #0f6e56;
-    color: #0f6e56;
-    border-radius: 8px;
-    text-decoration: none;
-    font-size: 14px;
-    font-weight: 600;
-  }
-  .disclaimer { font-size: 11px; color: #8a8e80; margin-top: 26px; line-height: 1.5; }
-  #modal-overlay {
-    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-    background: rgba(0,0,0,0.55); z-index: 1000;
-    display: flex; align-items: center; justify-content: center;
-    padding: 16px;
-  }
-  #modal-overlay.hidden { display: none; }
-  .modal-box {
-    background: #fff; border-radius: 12px; max-width: 560px; width: 100%;
-    padding: 28px 24px; max-height: 90vh; overflow-y: auto;
-  }
-  .modal-box h2 { font-size: 18px; color: #501313; margin: 0 0 16px; }
-  .modal-box p { font-size: 13px; color: #3a3d34; line-height: 1.6; margin: 0 0 12px; }
-  .modal-box p:last-of-type { margin-bottom: 20px; }
-  .modal-buttons { display: flex; gap: 12px; }
-  .modal-buttons button {
-    flex: 1; padding: 12px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; border: none;
-  }
-  .btn-entendido { background: #0f6e56; color: #fff; }
-  .btn-entendido:hover { background: #085041; }
-  .btn-cancelar { background: #f1f3ec; color: #3a3d34; border: 1px solid #cfd2c8; }
-  .btn-cancelar:hover { background: #e2e4dd; }
-  #app-content.bloqueado { filter: blur(4px); pointer-events: none; user-select: none; }
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;max-width:600px;margin:0 auto;padding:20px 16px 60px;background:#f7f8f6;color:#23261f;line-height:1.5}
+
+/* Modal */
+#modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.55);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px}
+#modal-overlay.hidden{display:none}
+.modal-box{background:#fff;border-radius:14px;max-width:520px;width:100%;padding:28px 24px;max-height:90vh;overflow-y:auto}
+.modal-box h2{font-size:18px;color:#501313;margin-bottom:16px}
+.modal-box p{font-size:13px;color:#3a3d34;line-height:1.6;margin-bottom:12px}
+.modal-buttons{display:flex;gap:12px;margin-top:20px}
+.modal-buttons button{flex:1;padding:12px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;border:none}
+.btn-entendido{background:#0f6e56;color:#fff}
+.btn-cancelar{background:#f1f3ec;color:#3a3d34;border:1px solid #cfd2c8!important}
+#app-content.bloqueado{filter:blur(4px);pointer-events:none;user-select:none}
+
+/* Welcome */
+.welcome{text-align:center;padding:40px 20px}
+.welcome h1{font-size:22px;margin-bottom:8px}
+.welcome .tagline{color:#5a5f52;font-size:14px;margin-bottom:32px}
+.benefit-list{list-style:none;text-align:left;max-width:380px;margin:0 auto 24px}
+.benefit-list li{padding:8px 0;font-size:14px;display:flex;align-items:flex-start;gap:8px}
+.benefit-list li::before{content:"✓";color:#0f6e56;font-weight:700;flex-shrink:0}
+.welcome .trust{font-size:12px;color:#7a7e70;margin-bottom:28px;line-height:1.5}
+
+/* Wizard */
+.wizard-step{display:none}.wizard-step.active{display:block}
+.progress-bar{display:flex;gap:6px;margin-bottom:24px}
+.progress-seg{flex:1;height:4px;border-radius:2px;background:#e2e4dd;transition:background .3s}
+.progress-seg.done,.progress-seg.current{background:#0f6e56}
+.step-header{margin-bottom:24px}
+.step-label{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#0f6e56;font-weight:600}
+.step-title{font-size:19px;font-weight:700;margin:4px 0 6px}
+.step-subtitle{font-size:14px;color:#5a5f52}
+
+/* Form */
+.field{margin-bottom:18px}
+.field label{display:block;font-size:13px;font-weight:600;color:#3a3d34;margin-bottom:6px}
+.field .hint{font-size:12px;color:#7a7e70;margin-top:4px}
+select,input[type=number]{width:100%;padding:10px 12px;border:1px solid #cfd2c8;border-radius:8px;font-size:14px;background:#fff;color:#23261f}
+.row{display:flex;gap:12px}.row>.field{flex:1}
+.toggle-group{display:flex;gap:6px}
+.toggle-opt{flex:1;border:1px solid #cfd2c8;border-radius:8px;padding:8px;text-align:center;cursor:pointer;font-size:13px;user-select:none;transition:all .15s}
+.toggle-opt.active{border-color:#0f6e56;background:#e8f5ee;color:#085041;font-weight:600}
+.hidden{display:none!important}
+
+/* Groups inside step 2 */
+.field-group{background:#fff;border:1px solid #edeee8;border-radius:10px;padding:16px;margin-bottom:18px}
+.field-group-title{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#0f6e56;font-weight:600;margin-bottom:12px}
+.field-group .field:last-child{margin-bottom:0}
+
+/* Nav */
+.nav-buttons{display:flex;gap:12px;margin-top:24px}
+.nav-buttons button{flex:1;padding:12px;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;border:none;transition:background .15s}
+.btn-primary{background:#0f6e56;color:#fff}.btn-primary:hover{background:#085041}
+.btn-secondary{background:#fff;color:#3a3d34;border:1px solid #cfd2c8!important}
+.btn-start{display:inline-block;padding:14px 40px;background:#0f6e56;color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer}
+
+/* Result */
+.result-card{background:#fff;border:1px solid #e2e4dd;border-radius:14px;overflow:hidden}
+.semaforo-hero{padding:24px 20px;text-align:center}
+.sem-verde{background:#eaf3de}.sem-amarillo{background:#faeeda}.sem-rojo{background:#fcebeb}
+.sem-emoji{font-size:36px;display:block;margin-bottom:8px}
+.sem-headline{font-size:18px;font-weight:700}
+.sem-verde .sem-headline{color:#27500a}.sem-amarillo .sem-headline{color:#633806}.sem-rojo .sem-headline{color:#501313}
+.confianza-badge{display:inline-block;font-size:11px;padding:3px 10px;border-radius:20px;background:rgba(0,0,0,.06);color:#5a5f52;margin-top:8px}
+.result-body{padding:20px}
+.result-section{margin-bottom:20px}.result-section:last-child{margin-bottom:0}
+.result-section h3{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#7a7e70;margin-bottom:10px}
+.metrics-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.metric-box{background:#f7f8f6;border-radius:8px;padding:12px 14px}
+.metric-box .m-label{font-size:12px;color:#5a5f52}.metric-box .m-value{font-size:18px;font-weight:700;margin-top:2px}
+.config-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.config-item{display:flex;align-items:center;gap:8px;font-size:14px;padding:6px 0}
+.config-icon{font-size:16px;width:24px;text-align:center;flex-shrink:0}
+.aviso{background:#fcf0e8;border-left:3px solid #e8760a;border-radius:0 8px 8px 0;padding:12px 14px;font-size:13px;color:#633806;line-height:1.5}
+.sugerencia-box{background:#f0f4ff;border-left:3px solid #4a7aed;border-radius:0 8px 8px 0;padding:12px 14px}
+.sugerencia-box .sug-title{font-size:13px;font-weight:600;color:#2d5cc7;margin-bottom:4px}
+.sugerencia-box .sug-text{font-size:13px;color:#3a3d34;line-height:1.5}
+.btn-formulador{display:inline-block;margin-top:8px;padding:10px 18px;background:#fff;border:1px solid #0f6e56;color:#0f6e56;border-radius:8px;text-decoration:none;font-size:14px;font-weight:600}
+
+/* Simulador */
+.sim-box{background:#f7f8f6;border:1px solid #e2e4dd;border-radius:10px;padding:16px;margin-top:20px}
+.sim-title{font-size:14px;font-weight:600;color:#23261f;margin-bottom:12px}
+.sim-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.sim-row:last-of-type{margin-bottom:0}
+.sim-row label{font-size:13px;color:#3a3d34;width:120px;flex-shrink:0}
+.sim-row select,.sim-row input[type=number]{flex:1;padding:8px 10px;font-size:13px}
+.sim-buttons{display:flex;gap:10px;margin-top:14px}
+.sim-buttons button{padding:9px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:none}
+.btn-sim-calc{background:#0f6e56;color:#fff}.btn-sim-reset{background:#fff;color:#5a5f52;border:1px solid #cfd2c8!important}
+.sim-compare{font-size:13px;margin-top:6px;padding:6px 10px;border-radius:6px;text-align:center}
+.sim-compare.mejor{background:#eaf3de;color:#27500a}
+.sim-compare.peor{background:#fcebeb;color:#501313}
+.sim-compare.igual{background:#f1f3ec;color:#5a5f52}
+
+.disclaimer{font-size:11px;color:#8a8e80;margin-top:32px;line-height:1.5;text-align:center}
 </style>
 </head>
 <body>
 
+<!-- MODAL -->
 <div id="modal-overlay">
-  <div class="modal-box">
-    <h2>Aviso importante</h2>
-    <p>Antes de generar el informe, tenga en cuenta que esta herramienta realiza únicamente estimaciones orientativas de planificación de cultivo a partir de los datos ingresados por el usuario y de un modelo de cálculo. Los resultados son orientativos y no constituyen una recomendación médica, agronómica ni legal, ni garantizan los rendimientos estimados.</p>
-    <p>La exactitud de los resultados depende de la información proporcionada por el usuario y de las condiciones reales de cultivo. La aplicación no verifica los datos ingresados ni reemplaza el criterio profesional o el control analítico.</p>
-    <p>Esta herramienta está destinada exclusivamente a personas mayores de 18 años. El cultivo y el uso de cannabis con fines medicinales deben realizarse conforme a la normativa vigente, en el marco de la Ley N.º 27.350 y sus normas complementarias. La responsabilidad por el cumplimiento de dicha normativa corresponde exclusivamente al usuario.</p>
-    <p>Al continuar, usted declara ser mayor de 18 años y haber leído y comprendido este aviso.</p>
-    <div class="modal-buttons">
-      <button class="btn-cancelar" onclick="cerrarApp()">Cancelar</button>
-      <button class="btn-entendido" onclick="aceptarAviso()">Entendido</button>
-    </div>
-  </div>
-</div>
+<div class="modal-box">
+<h2>Aviso importante</h2>
+<p>Antes de generar el informe, tenga en cuenta que esta herramienta realiza únicamente estimaciones orientativas de planificación de cultivo a partir de los datos ingresados por el usuario y de un modelo de cálculo. Los resultados son orientativos y no constituyen una recomendación médica, agronómica ni legal, ni garantizan los rendimientos estimados.</p>
+<p>La exactitud de los resultados depende de la información proporcionada por el usuario y de las condiciones reales de cultivo. La aplicación no verifica los datos ingresados ni reemplaza el criterio profesional o el control analítico.</p>
+<p>Esta herramienta está destinada exclusivamente a personas mayores de 18 años. El cultivo y el uso de cannabis con fines medicinales deben realizarse conforme a la normativa vigente, en el marco de la Ley N.º 27.350 y sus normas complementarias. La responsabilidad por el cumplimiento de dicha normativa corresponde exclusivamente al usuario.</p>
+<p>Al continuar, usted declara ser mayor de 18 años y haber leído y comprendido este aviso.</p>
+<div class="modal-buttons"><button class="btn-cancelar" onclick="cerrarApp()">Cancelar</button><button class="btn-entendido" onclick="aceptarAviso()">Entendido</button></div>
+</div></div>
 
 <div id="app-content" class="bloqueado">
 
+<!-- BIENVENIDA -->
+<div id="step-welcome" class="wizard-step active">
+<div class="welcome">
 <h1>Hipercalculadora de cultivo</h1>
-<p class="subtitle">Estimá si tu cultivo puede cubrir tu tratamiento con cannabis medicinal — cuántas plantas, qué maceta, y desde cuándo.</p>
+<p class="tagline">Planificá tu autocultivo de cannabis medicinal</p>
+<ul class="benefit-list">
+<li>Si tu cultivo alcanza para cubrir tu tratamiento</li>
+<li>Cuántas plantas necesitás y en qué maceta</li>
+<li>Cuándo sembrar (si es outdoor)</li>
+<li>Recomendaciones para optimizar tu configuración</li>
+</ul>
+<p class="trust">Los resultados se basan en un modelo de estimación desarrollado a partir de experiencia de campo.</p>
+<button class="btn-start" onclick="irAPaso(1)">Comenzar</button>
+</div></div>
 
-<div class="card">
-  <h2>1. Necesidad diaria</h2>
-
-  <p class="hint" style="margin:0 0 10px; color:#0f6e56; font-weight:600;">Esto define cuánto necesitás cubrir</p>
-
-  <label>¿Tu tratamiento es principalmente de CBD o de THC?</label>
-  <select id="cannabinoide" onchange="actualizarLabelsCannabinoide()">
-    <option value="CBD" selected>CBD</option>
-    <option value="THC">THC</option>
-    <option value="Otro">Otro / combinado</option>
-  </select>
-
-  <label id="label-dosis">¿Qué dosis diaria de CBD tenés indicada?</label>
-  <div class="radio-group">
-    <div class="radio-opt active" id="opt-mg" onclick="setDoseMode('mg')">Tengo mg/día</div>
-    <div class="radio-opt" id="opt-gotas" onclick="setDoseMode('gotas')">Tengo gotas y concentración</div>
-  </div>
-
-  <div id="bloque-mg">
-    <label>Dosis (mg/día)</label>
-    <input type="number" id="mgDia" value="30" min="0" step="0.1">
-  </div>
-
-  <div id="bloque-gotas" class="hidden">
-    <div class="row">
-      <div>
-        <label>Gotas por día</label>
-        <input type="number" id="gotasDia" value="20" min="0">
-      </div>
-      <div>
-        <label>Concentración del aceite (mg/ml)</label>
-        <input type="number" id="concentracionMgMl" value="30" min="0" step="0.1">
-      </div>
-    </div>
-    <p class="hint">Se asume gotero estándar de 20 gotas/ml.</p>
-  </div>
-
-  <label>¿Cuántos días por semana consumís?</label>
-  <input type="number" id="diasPorSemana" value="7" min="1" max="7">
-  <p class="hint">Si es todos los días, dejá 7. Si es día por medio o solo algunos días, ajustalo (no puede superar 7).</p>
-
-  <p class="hint" style="margin:20px 0 10px; color:#0f6e56; font-weight:600;">Esto define cuánto se aprovecha en el proceso</p>
-
-  <label>¿Qué vas a elaborar?</label>
-  <select id="elaboracion">
-    <option value="aceite">Aceite artesanal (aceite de oliva)</option>
-    <option value="alcohol">Extracción con alcohol</option>
-    <option value="otro">Otro / todavía no lo sé</option>
-  </select>
-
-  <p class="hint" style="margin:20px 0 10px; color:#0f6e56; font-weight:600;">Esto define cuánta planta hace falta cultivar</p>
-
-  <label id="label-potencia-toggle">¿Cómo tenés el dato de contenido de CBD de tu flor?</label>
-  <div class="radio-group">
-    <div class="radio-opt active" id="opt-porcentaje" onclick="setPotenciaMode('porcentaje')">Tengo un % aproximado</div>
-    <div class="radio-opt" id="opt-mgg" onclick="setPotenciaMode('mgg')">Tengo el dato de cromatografía (mg/g)</div>
-  </div>
-
-  <div id="bloque-porcentaje">
-    <label id="label-potencia">Contenido de CBD de tu flor</label>
-    <select id="potencia" onchange="togglePotenciaCustom()">
-      <option value="5">5%</option>
-      <option value="8">8%</option>
-      <option value="10" selected>10%</option>
-      <option value="12">12%</option>
-      <option value="15">15%</option>
-      <option value="18">18%</option>
-      <option value="20">20%</option>
-      <option value="personalizado">Personalizado</option>
-    </select>
-    <div id="bloque-potencia-custom" class="hidden">
-      <input type="number" id="potenciaCustom" value="10" min="1" max="35" step="0.1">
-    </div>
-  </div>
-
-  <div id="bloque-mgg" class="hidden">
-    <label id="label-mgg">mg de CBD por gramo de flor (dato de cromatografía)</label>
-    <input type="number" id="potenciaMgG" value="100" min="1" max="350" step="1">
-  </div>
+<!-- PASO 1 -->
+<div id="step-1" class="wizard-step">
+<div class="progress-bar"><div class="progress-seg current"></div><div class="progress-seg"></div></div>
+<div class="step-header">
+<div class="step-label">Paso 1 de 2</div>
+<div class="step-title">Tu tratamiento</div>
+<div class="step-subtitle">Necesitamos saber cuánto cannabis requiere tu tratamiento.</div>
 </div>
 
-<div class="card">
-  <h2>2. Cómo vas a cultivar</h2>
+<div class="field"><label>¿Tu tratamiento es principalmente de CBD o de THC?</label>
+<select id="cannabinoide" onchange="actualizarLabelsCannabinoide()"><option value="CBD" selected>CBD</option><option value="THC">THC</option><option value="Otro">Otro / combinado</option></select></div>
 
-  <label>Modalidad</label>
-  <div class="radio-group">
-    <div class="radio-opt active" id="opt-indoor" onclick="setModalidad('indoor')">Indoor</div>
-    <div class="radio-opt" id="opt-outdoor" onclick="setModalidad('outdoor')">Outdoor</div>
-  </div>
+<div class="field"><label id="label-dosis">¿Qué dosis diaria de CBD tenés indicada?</label>
+<div class="toggle-group"><div class="toggle-opt active" id="opt-mg" onclick="setDoseMode('mg')">Tengo mg/día</div><div class="toggle-opt" id="opt-gotas" onclick="setDoseMode('gotas')">Tengo gotas y concentración</div></div></div>
 
-  <div id="bloque-indoor">
-    <label>Cantidad máxima de plantas que podés/querés poner</label>
-    <input type="number" id="cantidadMaxPlantasIndoor" value="4" min="1">
-    <p class="hint">Es tu techo real (permiso, criterio propio). La app calcula la maceta que corresponde.</p>
+<div id="bloque-mg" class="field"><label>Dosis (mg/día)</label><input type="number" id="mgDia" value="30" min="0" step="0.1"></div>
+<div id="bloque-gotas" class="hidden">
+<div class="row"><div class="field"><label>Gotas por día</label><input type="number" id="gotasDia" value="20" min="0"></div>
+<div class="field"><label>Concentración (mg/ml)</label><input type="number" id="concentracionMgMl" value="30" min="0" step="0.1"></div></div>
+<p class="hint" style="margin:-8px 0 16px">Se asume gotero estándar de 20 gotas/ml.</p></div>
 
-    <label>Ciclos de cultivo por año que podés realizar</label>
-    <input type="number" id="ciclosPorAno" value="1" min="1" max="5">
+<div class="field"><label>¿Cuántos días por semana consumís?</label><input type="number" id="diasPorSemana" value="7" min="1" max="7"></div>
 
-    <label>Espacio disponible</label>
-    <select id="espacioIndoor">
-      <option value="0.64">0,8 × 0,8 m</option>
-      <option value="1" selected>1 × 1 m</option>
-      <option value="1.44">1,2 × 1,2 m</option>
-      <option value="2.56">1,6 × 1,6 m</option>
-      <option value="personalizada">Personalizada</option>
-    </select>
-    <div id="bloque-espacio-custom" class="hidden">
-      <div class="row">
-        <div>
-          <label>Largo (m)</label>
-          <input type="number" id="espacioLargo" value="1" min="0.1" step="0.1">
-        </div>
-        <div>
-          <label>Ancho (m)</label>
-          <input type="number" id="espacioAncho" value="1" min="0.1" step="0.1">
-        </div>
-      </div>
-    </div>
-  </div>
+<div class="field"><label>¿Qué vas a elaborar?</label>
+<select id="elaboracion"><option value="aceite">Aceite artesanal (aceite de oliva)</option><option value="alcohol">Extracción con alcohol</option><option value="otro">Otro / todavía no lo sé</option></select></div>
 
-  <div id="bloque-outdoor" class="hidden">
-    <label>¿Dónde?</label>
-    <div class="radio-group">
-      <div class="radio-opt active" id="opt-suelo" onclick="setOutdoorTipo('suelo')">Suelo</div>
-      <div class="radio-opt" id="opt-maceta-out" onclick="setOutdoorTipo('maceta')">Maceta</div>
-    </div>
+<div class="field"><label id="label-potencia-toggle">¿Cómo tenés el dato de contenido de CBD de tu flor?</label>
+<div class="toggle-group"><div class="toggle-opt active" id="opt-porcentaje" onclick="setPotenciaMode('porcentaje')">% aproximado</div><div class="toggle-opt" id="opt-mgg" onclick="setPotenciaMode('mgg')">Cromatografía (mg/g)</div></div></div>
 
-    <div id="bloque-suelo">
-      <label>Cantidad máxima de plantas</label>
-      <input type="number" id="cantidadPlantasSuelo" value="2" min="1">
-      <label>Altura final deseada de la planta</label>
-      <select id="alturaFinal">
-        <option value="baja">Baja (~0,5–1 m)</option>
-        <option value="media" selected>Media (~1–1,8 m)</option>
-        <option value="alta">Alta (~1,8–3 m)</option>
-      </select>
-    </div>
+<div id="bloque-porcentaje" class="field"><label id="label-potencia">Contenido de CBD de tu flor</label>
+<select id="potencia" onchange="togglePotenciaCustom()"><option value="5">5%</option><option value="8">8%</option><option value="10" selected>10%</option><option value="12">12%</option><option value="15">15%</option><option value="18">18%</option><option value="20">20%</option><option value="personalizado">Personalizado</option></select>
+<div id="bloque-potencia-custom" class="hidden" style="margin-top:8px"><input type="number" id="potenciaCustom" value="10" min="1" max="35" step="0.1"></div></div>
+<div id="bloque-mgg" class="field hidden"><label id="label-mgg">mg de CBD por gramo de flor</label><input type="number" id="potenciaMgG" value="100" min="1" max="350" step="1"></div>
 
-    <div id="bloque-maceta-out" class="hidden">
-      <label>Cantidad máxima de plantas disponibles</label>
-      <input type="number" id="cantidadMaxPlantas" value="3" min="1">
-    </div>
-
-    <label>Provincia</label>
-    <select id="provincia"></select>
-
-    <p class="hint" style="margin-top:10px;">Outdoor se calcula a 1 ciclo por año (es estacional, marca la naturaleza).</p>
-  </div>
-
-  <label>Nivel de cultivador</label>
-  <select id="experiencia">
-    <option value="0.6">Novicio</option>
-    <option value="0.8" selected>Medio</option>
-    <option value="1.0">Experto</option>
-  </select>
-
-  <label>Margen de respaldo ante pérdidas (plagas, errores de secado, plantas macho)</label>
-  <select id="margen">
-    <option value="0">Sin margen extra</option>
-    <option value="0.15" selected>Respaldo moderado (+15%)</option>
-    <option value="0.30">Alto respaldo (+30%)</option>
-  </select>
-
-  <button class="calc" onclick="calcular()">Calcular</button>
+<div class="nav-buttons"><button class="btn-secondary" onclick="irAPaso(0)">← Volver</button><button class="btn-primary" onclick="irAPaso(2)">Siguiente →</button></div>
 </div>
 
+<!-- PASO 2 -->
+<div id="step-2" class="wizard-step">
+<div class="progress-bar"><div class="progress-seg done"></div><div class="progress-seg current"></div></div>
+<div class="step-header">
+<div class="step-label">Paso 2 de 2</div>
+<div class="step-title">Tu espacio de cultivo</div>
+<div class="step-subtitle">Ahora veamos qué puede producir tu cultivo.</div>
+</div>
+
+<div class="field-group">
+<div class="field-group-title">Modalidad y espacio</div>
+<div class="field"><label>¿Cómo vas a cultivar?</label>
+<div class="toggle-group"><div class="toggle-opt active" id="opt-indoor" onclick="setModalidad('indoor')">Indoor</div><div class="toggle-opt" id="opt-outdoor" onclick="setModalidad('outdoor')">Outdoor</div></div></div>
+
+<div id="bloque-indoor">
+<div class="field"><label>Cantidad máxima de plantas</label><input type="number" id="cantidadMaxPlantasIndoor" value="4" min="1"></div>
+<div class="field"><label>Espacio disponible</label>
+<select id="espacioIndoor" onchange="toggleEspacioCustom()"><option value="0.64">0,8 × 0,8 m</option><option value="1" selected>1 × 1 m</option><option value="1.44">1,2 × 1,2 m</option><option value="2.56">1,6 × 1,6 m</option><option value="personalizada">Personalizada</option></select>
+<div id="bloque-espacio-custom" class="hidden" style="margin-top:8px"><div class="row"><div class="field"><label>Largo (m)</label><input type="number" id="espacioLargo" value="1" min="0.1" step="0.1"></div><div class="field"><label>Ancho (m)</label><input type="number" id="espacioAncho" value="1" min="0.1" step="0.1"></div></div></div></div>
+</div>
+
+<div id="bloque-outdoor" class="hidden">
+<div class="field"><label>¿Dónde?</label>
+<div class="toggle-group"><div class="toggle-opt active" id="opt-suelo" onclick="setOutdoorTipo('suelo')">Suelo</div><div class="toggle-opt" id="opt-maceta-out" onclick="setOutdoorTipo('maceta')">Maceta</div></div></div>
+<div id="bloque-suelo"><div class="field"><label>Cantidad máxima de plantas</label><input type="number" id="cantidadPlantasSuelo" value="2" min="1"></div>
+<div class="field"><label>Altura final deseada de la planta</label><select id="alturaFinal"><option value="baja">Baja (~0,5–1 m)</option><option value="media" selected>Media (~1–1,8 m)</option><option value="alta">Alta (~1,8–3 m)</option></select></div></div>
+<div id="bloque-maceta-out" class="hidden"><div class="field"><label>Cantidad máxima de plantas disponibles</label><input type="number" id="cantidadMaxPlantas" value="3" min="1"></div></div>
+<div class="field"><label>Provincia</label><select id="provincia"></select></div>
+</div>
+</div>
+
+<div class="field-group">
+<div class="field-group-title">Tu experiencia</div>
+<div class="field"><label>Nivel de cultivador</label>
+<select id="experiencia"><option value="0.6">Novicio</option><option value="0.8" selected>Medio</option><option value="1.0">Experto</option></select></div>
+<div class="field"><label>Margen de respaldo ante pérdidas</label>
+<select id="margen"><option value="0">Sin margen extra</option><option value="0.15" selected>Respaldo moderado (+15%)</option><option value="0.30">Alto respaldo (+30%)</option></select>
+<p class="hint">Contempla plagas, errores de secado, plantas macho.</p></div>
+</div>
+
+<div class="field-group" id="group-ciclos">
+<div class="field-group-title">Producción anual</div>
+<div class="field"><label>Ciclos de cultivo por año</label><input type="number" id="ciclosPorAno" value="1" min="1" max="5">
+<p class="hint" id="hint-ciclos-outdoor" class="hidden">Outdoor se calcula a 1 ciclo por año.</p></div>
+</div>
+
+<div class="nav-buttons"><button class="btn-secondary" onclick="irAPaso(1)">← Volver</button><button class="btn-primary" onclick="calcular()">Calcular</button></div>
+</div>
+
+<!-- RESULTADO -->
+<div id="step-result" class="wizard-step">
+<div class="progress-bar"><div class="progress-seg done"></div><div class="progress-seg done"></div></div>
 <div id="resultado"></div>
+<div class="nav-buttons" style="margin-top:20px"><button class="btn-secondary" onclick="irAPaso(1)">← Empezar de nuevo</button></div>
+<p class="disclaimer">Esta herramienta realiza cálculos orientativos basados en los datos ingresados por el usuario y en un modelo de estimación. Sus resultados tienen fines exclusivamente informativos y de planificación, y no constituyen una recomendación médica, agronómica ni legal. No reemplaza el criterio profesional ni el control analítico. El cultivo y el uso de cannabis deben realizarse conforme a la normativa vigente.</p>
+</div>
 
-<p class="disclaimer">
-  Esta herramienta realiza cálculos orientativos basados en los datos ingresados por el usuario y en un modelo de estimación. Sus resultados tienen fines exclusivamente informativos y de planificación, y no constituyen una recomendación médica, agronómica ni legal. No reemplaza el criterio profesional ni el control analítico. El cultivo y el uso de cannabis deben realizarse conforme a la normativa vigente.
-</p>
-
-</div><!-- fin app-content -->
+</div>
 
 <script>
-function aceptarAviso() {
-  document.getElementById("modal-overlay").classList.add("hidden");
-  document.getElementById("app-content").classList.remove("bloqueado");
-}
-function cerrarApp() {
-  document.body.innerHTML = '<div style="max-width:500px;margin:80px auto;text-align:center;font-family:-apple-system,sans-serif;color:#3a3d34;"><h2>Acceso cancelado</h2><p style="font-size:14px;color:#5a5f52;">Para usar la herramienta es necesario aceptar el aviso.</p></div>';
-}
-// ---------- Datos de modelo ----------
-
-const curveAB = [[5,16],[7,24],[10,32],[15,44],[20,56],[30,72],[40,88],[60,120]];
-const curveD  = [[10,3],[20,6],[40,8]];
-const curveC  = { baja: 99, media: 176, alta: 440 };
-const eficienciaMetodo = { aceite: 0.70, alcohol: 0.80, otro: 0.70 };
+// ==================== MODELO ====================
+const curveAB = [[5,13],[7,20],[10,28],[15,35],[20,40],[25,48],[30,55],[40,65],[50,70],[60,80]];
+const MACETA_ESTANDAR = [5,7,10,15,20,25,30,40,50,60];
+const curveD = [[10,3],[20,6],[40,8]];
+const curveC = {baja:99,media:176,alta:440};
+const eficienciaMetodo = {aceite:0.70,alcohol:0.80,otro:0.70};
 const factorDescarb = 0.98;
-
-const provincias = [
-  ["Jujuy", -24.2, "NOA/NEA"], ["Salta", -24.8, "NOA/NEA"], ["Tucumán", -26.8, "NOA/NEA"],
-  ["Formosa", -26.2, "NOA/NEA"], ["Santiago del Estero", -27.8, "NOA/NEA"], ["Catamarca", -28.5, "NOA/NEA"],
-  ["Chaco", -27.5, "NOA/NEA"], ["Corrientes", -27.5, "NOA/NEA"], ["Misiones", -27.4, "NOA/NEA"],
-  ["La Rioja", -29.4, "NOA/NEA"],
-  ["Córdoba", -31.4, "Centro"], ["Santa Fe", -31.6, "Centro"], ["Entre Ríos", -31.7, "Centro"],
-  ["CABA", -34.6, "Centro"], ["Buenos Aires", -34.9, "Centro"], ["La Pampa", -36.6, "Centro"],
-  ["Mendoza", -32.9, "Cuyo"], ["San Juan", -31.5, "Cuyo"], ["San Luis", -33.3, "Cuyo"],
-  ["Neuquén", -38.9, "Patagonia"], ["Río Negro", -40.8, "Patagonia"], ["Chubut", -43.3, "Patagonia"],
-  ["Santa Cruz", -51.6, "Patagonia"], ["Tierra del Fuego", -54.8, "Patagonia"]
-];
-
-const heladaDayByRegion = { "NOA/NEA": 278, "Centro": 278, "Cuyo": 293, "Patagonia": 319 };
 const UMBRAL_FOTOPERIODO = 13.1;
+const provincias = [
+["Buenos Aires",-34.9,"Centro"],["CABA",-34.6,"Centro"],["Catamarca",-28.5,"NOA/NEA"],
+["Chaco",-27.5,"NOA/NEA"],["Chubut",-43.3,"Patagonia"],["Córdoba",-31.4,"Centro"],
+["Corrientes",-27.5,"NOA/NEA"],["Entre Ríos",-31.7,"Centro"],["Formosa",-26.2,"NOA/NEA"],
+["Jujuy",-24.2,"NOA/NEA"],["La Pampa",-36.6,"Centro"],["La Rioja",-29.4,"NOA/NEA"],
+["Mendoza",-32.9,"Cuyo"],["Misiones",-27.4,"NOA/NEA"],["Neuquén",-38.9,"Patagonia"],
+["Río Negro",-40.8,"Patagonia"],["Salta",-24.8,"NOA/NEA"],["San Juan",-31.5,"Cuyo"],
+["San Luis",-33.3,"Cuyo"],["Santa Cruz",-51.6,"Patagonia"],["Santa Fe",-31.6,"Centro"],
+["Santiago del Estero",-27.8,"NOA/NEA"],["Tierra del Fuego",-54.8,"Patagonia"],["Tucumán",-26.8,"NOA/NEA"]
+];
+const heladaDayByRegion = {"NOA/NEA":278,"Centro":278,"Cuyo":293,"Patagonia":319};
 
-// ---------- Helpers ----------
+// ==================== HELPERS ====================
+function interpolate(pts,x){if(x<=pts[0][0])return pts[0][1];if(x>=pts[pts.length-1][0])return pts[pts.length-1][1];for(let i=0;i<pts.length-1;i++){const[x1,y1]=pts[i],[x2,y2]=pts[i+1];if(x>=x1&&x<=x2)return y1+(y2-y1)*(x-x1)/(x2-x1)}}
+function rendimientoPorLitro(l){return interpolate(curveAB,l)}
+function semanasVegetativo(l){return interpolate(curveD,l)}
+function daylightHours(lat,doy){const d=23.45*Math.sin((360/365)*(284+doy)*Math.PI/180);let c=-Math.tan(lat*Math.PI/180)*Math.tan(d*Math.PI/180);c=Math.max(-1,Math.min(1,c));return(24/Math.PI)*Math.acos(c)}
+function fechaDisparoFloracion(lat,u){for(let d=355;d<=475;d++)if(daylightHours(lat,((d-1)%365)+1)<=u)return d;return null}
+const MESES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const CUM=[31,59,90,120,151,181,212,243,273,304,334,365];
+function doyToDate(ed){const d=((ed-1)%365)+1;let m=0;while(d>CUM[m])m++;return Math.round(d-(m===0?0:CUM[m-1]))+" de "+MESES[m]}
+function findMinLitrosParaObjetivo(obj,ie){for(const l of MACETA_ESTANDAR)if(rendimientoPorLitro(l)*ie>=obj)return l;return 60}
 
-function interpolate(points, x) {
-  if (x <= points[0][0]) return points[0][1];
-  if (x >= points[points.length - 1][0]) return points[points.length - 1][1];
-  for (let i = 0; i < points.length - 1; i++) {
-    const [x1, y1] = points[i], [x2, y2] = points[i + 1];
-    if (x >= x1 && x <= x2) {
-      return y1 + (y2 - y1) * (x - x1) / (x2 - x1);
-    }
-  }
-  return points[points.length - 1][1];
+function recomendarOutdoorSuelo(alt,cant,ie,mg,nec){
+  const niv=["baja","media","alta"];
+  for(let p=cant+1;p<=cant+20;p++)if(curveC[alt]*ie*p*(1-mg)/nec>=0.90)return`Con ${p} plantas en vez de ${cant} cubrirías el tratamiento.`;
+  const idx=niv.indexOf(alt);
+  for(let i=idx+1;i<niv.length;i++)if(curveC[niv[i]]*ie*cant*(1-mg)/nec>=0.90)return`Buscando un desarrollo ${niv[i]} en vez de ${alt} cubrirías el tratamiento.`;
+  return"No existe una configuración simple que cubra el tratamiento. Revisá dosis/potencia con tu RT.";
 }
 
-function rendimientoPorLitro(l) { return interpolate(curveAB, l); }
-function semanasVegetativo(l) { return interpolate(curveD, l); }
+// ==================== UI ====================
+function aceptarAviso(){document.getElementById("modal-overlay").classList.add("hidden");document.getElementById("app-content").classList.remove("bloqueado")}
+function cerrarApp(){document.body.innerHTML='<div style="max-width:500px;margin:80px auto;text-align:center;font-family:sans-serif;color:#3a3d34"><h2>Acceso cancelado</h2><p style="font-size:14px;color:#5a5f52">Para usar la herramienta es necesario aceptar el aviso.</p></div>'}
 
-function daylightHours(latDeg, doy) {
-  const decl = 23.45 * Math.sin((360 / 365) * (284 + doy) * Math.PI / 180);
-  const latRad = latDeg * Math.PI / 180;
-  const declRad = decl * Math.PI / 180;
-  let cosH = -Math.tan(latRad) * Math.tan(declRad);
-  cosH = Math.max(-1, Math.min(1, cosH));
-  const H = Math.acos(cosH);
-  return (24 / Math.PI) * H;
-}
+function irAPaso(n){document.querySelectorAll('.wizard-step').forEach(s=>s.classList.remove('active'));['step-welcome','step-1','step-2','step-result'][n] && document.getElementById(['step-welcome','step-1','step-2','step-result'][n]).classList.add('active');window.scrollTo({top:0,behavior:'smooth'})}
 
-function fechaDisparoFloracion(latDeg, umbral) {
-  for (let d = 355; d <= 355 + 120; d++) {
-    const doy = ((d - 1) % 365) + 1;
-    if (daylightHours(latDeg, doy) <= umbral) return d;
-  }
-  return null;
-}
+let doseMode="mg";
+function setDoseMode(m){doseMode=m;document.getElementById("opt-mg").classList.toggle("active",m==="mg");document.getElementById("opt-gotas").classList.toggle("active",m==="gotas");document.getElementById("bloque-mg").classList.toggle("hidden",m!=="mg");document.getElementById("bloque-gotas").classList.toggle("hidden",m!=="gotas")}
 
-const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
-const CUM = [31,59,90,120,151,181,212,243,273,304,334,365];
+let potenciaMode="porcentaje";
+function setPotenciaMode(m){potenciaMode=m;document.getElementById("opt-porcentaje").classList.toggle("active",m==="porcentaje");document.getElementById("opt-mgg").classList.toggle("active",m==="mgg");document.getElementById("bloque-porcentaje").classList.toggle("hidden",m!=="porcentaje");document.getElementById("bloque-mgg").classList.toggle("hidden",m!=="mgg")}
 
-function doyToDate(extDay) {
-  const doy = ((extDay - 1) % 365) + 1;
-  let m = 0;
-  while (doy > CUM[m]) m++;
-  const dayInMonth = doy - (m === 0 ? 0 : CUM[m - 1]);
-  return Math.round(dayInMonth) + " de " + MESES[m];
-}
+function actualizarLabelsCannabinoide(){const c=document.getElementById("cannabinoide").value;document.getElementById("label-dosis").textContent=`¿Qué dosis diaria de ${c} tenés indicada?`;document.getElementById("label-potencia-toggle").textContent=`¿Cómo tenés el dato de contenido de ${c} de tu flor?`;document.getElementById("label-potencia").textContent=`Contenido de ${c} de tu flor`;document.getElementById("label-mgg").textContent=`mg de ${c} por gramo de flor`}
+function togglePotenciaCustom(){document.getElementById("bloque-potencia-custom").classList.toggle("hidden",document.getElementById("potencia").value!=="personalizado")}
+function toggleEspacioCustom(){document.getElementById("bloque-espacio-custom").classList.toggle("hidden",document.getElementById("espacioIndoor").value!=="personalizada")}
 
-const MACETA_ESTANDAR = [5, 7, 10, 15, 20, 30, 40, 60];
+let modalidad="indoor";
+function setModalidad(m){modalidad=m;document.getElementById("opt-indoor").classList.toggle("active",m==="indoor");document.getElementById("opt-outdoor").classList.toggle("active",m==="outdoor");document.getElementById("bloque-indoor").classList.toggle("hidden",m!=="indoor");document.getElementById("bloque-outdoor").classList.toggle("hidden",m!=="outdoor");
+const gc=document.getElementById("group-ciclos");if(m==="outdoor"){gc.style.display="none"}else{gc.style.display=""}}
 
-function findMinLitrosParaObjetivo(objetivoGPorPlanta, indiceExp) {
-  for (const l of MACETA_ESTANDAR) {
-    if (rendimientoPorLitro(l) * indiceExp >= objetivoGPorPlanta) return l;
-  }
-  return 60; // tope de tamaño estándar realista; si no alcanza acá, el problema no es la maceta
-}
+let outdoorTipo="suelo";
+function setOutdoorTipo(t){outdoorTipo=t;document.getElementById("opt-suelo").classList.toggle("active",t==="suelo");document.getElementById("opt-maceta-out").classList.toggle("active",t==="maceta");document.getElementById("bloque-suelo").classList.toggle("hidden",t!=="suelo");document.getElementById("bloque-maceta-out").classList.toggle("hidden",t!=="maceta")}
 
-// ---------- UI wiring ----------
+(function(){const sel=document.getElementById("provincia");provincias.forEach(([n,lat,r])=>{const o=document.createElement("option");o.value=n;o.dataset.lat=lat;o.dataset.region=r;o.textContent=n;sel.appendChild(o)})})();
 
-let doseMode = "mg";
-function setDoseMode(mode) {
-  doseMode = mode;
-  document.getElementById("opt-mg").classList.toggle("active", mode === "mg");
-  document.getElementById("opt-gotas").classList.toggle("active", mode === "gotas");
-  document.getElementById("bloque-mg").classList.toggle("hidden", mode !== "mg");
-  document.getElementById("bloque-gotas").classList.toggle("hidden", mode !== "gotas");
-}
+// ==================== CÁLCULO ====================
+// Guarda el resultado original para "restablecer"
+let resultadoOriginal = null;
+let semaforoOriginalRef = null;
 
-let modalidad = "indoor";
-function setModalidad(m) {
-  modalidad = m;
-  document.getElementById("opt-indoor").classList.toggle("active", m === "indoor");
-  document.getElementById("opt-outdoor").classList.toggle("active", m === "outdoor");
-  document.getElementById("bloque-indoor").classList.toggle("hidden", m !== "indoor");
-  document.getElementById("bloque-outdoor").classList.toggle("hidden", m !== "outdoor");
-}
-
-let outdoorTipo = "suelo";
-function setOutdoorTipo(t) {
-  outdoorTipo = t;
-  document.getElementById("opt-suelo").classList.toggle("active", t === "suelo");
-  document.getElementById("opt-maceta-out").classList.toggle("active", t === "maceta");
-  document.getElementById("bloque-suelo").classList.toggle("hidden", t !== "suelo");
-  document.getElementById("bloque-maceta-out").classList.toggle("hidden", t !== "maceta");
-}
-
-let potenciaMode = "porcentaje";
-function setPotenciaMode(mode) {
-  potenciaMode = mode;
-  document.getElementById("opt-porcentaje").classList.toggle("active", mode === "porcentaje");
-  document.getElementById("opt-mgg").classList.toggle("active", mode === "mgg");
-  document.getElementById("bloque-porcentaje").classList.toggle("hidden", mode !== "porcentaje");
-  document.getElementById("bloque-mgg").classList.toggle("hidden", mode !== "mgg");
-}
-
-function actualizarLabelsCannabinoide() {
-  const c = document.getElementById("cannabinoide").value;
-  document.getElementById("label-dosis").textContent = `¿Qué dosis diaria de ${c} tenés indicada?`;
-  document.getElementById("label-potencia-toggle").textContent = `¿Cómo tenés el dato de contenido de ${c} de tu flor?`;
-  document.getElementById("label-potencia").textContent = `Contenido de ${c} de tu flor`;
-  document.getElementById("label-mgg").textContent = `mg de ${c} por gramo de flor (dato de cromatografía)`;
-}
-
-function togglePotenciaCustom() {
-  const v = document.getElementById("potencia").value;
-  document.getElementById("bloque-potencia-custom").classList.toggle("hidden", v !== "personalizado");
-}
-
-function togglEspacioCustom() {
-  const v = document.getElementById("espacioIndoor").value;
-  document.getElementById("bloque-espacio-custom").classList.toggle("hidden", v !== "personalizada");
-}
-document.getElementById("espacioIndoor").addEventListener("change", togglEspacioCustom);
-
-// poblar provincias (alfabético, sin agrupar; la región queda en dataset para el cálculo)
-(function initProvincias() {
-  const sel = document.getElementById("provincia");
-  const ordenadas = [...provincias].sort((a, b) => a[0].localeCompare(b[0], "es"));
-  ordenadas.forEach(([nombre, lat, region]) => {
-    const opt = document.createElement("option");
-    opt.value = nombre;
-    opt.dataset.lat = lat;
-    opt.dataset.region = region;
-    opt.textContent = nombre;
-    sel.appendChild(opt);
-  });
-})();
-
-// ---------- Motor de recomendaciones (indoor y outdoor-suelo) ----------
-// Cada modalidad declara qué variables puede tocar y en qué orden.
-// El motor prueba una por una, en orden, y devuelve la primera modificación
-// mínima que saca el resultado del rojo. Outdoor-Maceta no usa este motor
-// porque ya tiene su propio árbol de restricciones (tiempo/rendimiento).
-
-function evaluarSemaforoRatio(produccion, necesidad) {
-  const ratio = produccion / necesidad;
-  if (ratio >= 1.20) return "verde";
-  if (ratio >= 0.90) return "amarillo";
-  return "rojo";
-}
-
-function recomendarOutdoorSuelo(alturaActual, cantidadActual, indiceExp, margen, necesidad) {
-  // Variable 1: plantas
-  for (let p = cantidadActual + 1; p <= cantidadActual + 20; p++) {
-    const prod = curveC[alturaActual] * indiceExp * p * (1 - margen);
-    if (evaluarSemaforoRatio(prod, necesidad) !== "rojo") {
-      return `Con ${p} plantas en vez de ${cantidadActual} cubrirías el tratamiento.`;
-    }
-  }
-
-  // Variable 2: altura final (desarrollo esperado)
-  const niveles = ["baja", "media", "alta"];
-  const labels = { baja: "baja", media: "media", alta: "alta" };
-  const idx = niveles.indexOf(alturaActual);
-  for (let i = idx + 1; i < niveles.length; i++) {
-    const prod = curveC[niveles[i]] * indiceExp * cantidadActual * (1 - margen);
-    if (evaluarSemaforoRatio(prod, necesidad) !== "rojo") {
-      return `Buscando un desarrollo ${labels[niveles[i]]} en vez de ${labels[alturaActual]} cubrirías el tratamiento.`;
-    }
-  }
-
-  return "No existe una configuración simple (cambiando una sola variable) que cubra el tratamiento con tus restricciones actuales. Puede hacer falta combinar varios ajustes, o revisar la dosis y la potencia de la flor con tu RT.";
-}
-
-// ---------- Cálculo principal ----------
-
-function calcular() {
-  let confianzaAprox = false;
-
-  // Bloque 1 — necesidad
+function getInputsNecesidad() {
   let mgDia;
-  if (doseMode === "mg") {
-    mgDia = parseFloat(document.getElementById("mgDia").value) || 0;
-  } else {
-    const gotasDia = parseFloat(document.getElementById("gotasDia").value) || 0;
-    const concentracion = parseFloat(document.getElementById("concentracionMgMl").value) || 0;
-    const gotasPorMl = 20; // estándar fijo de modelo
-    const mlDia = gotasDia / gotasPorMl;
-    mgDia = mlDia * concentracion;
-  }
-  let diasPorSemana = parseFloat(document.getElementById("diasPorSemana").value) || 7;
-  diasPorSemana = Math.min(7, Math.max(1, diasPorSemana));
-  const diasTratamiento = diasPorSemana * (365 / 7);
-  const mgAnio = mgDia * diasTratamiento;
+  if(doseMode==="mg"){mgDia=parseFloat(document.getElementById("mgDia").value)||0}
+  else{mgDia=(parseFloat(document.getElementById("gotasDia").value)||0)/20*(parseFloat(document.getElementById("concentracionMgMl").value)||0)}
+  let dpw=Math.min(7,Math.max(1,parseFloat(document.getElementById("diasPorSemana").value)||7));
+  const mgAnio=mgDia*dpw*(365/7);
+  const efTotal=eficienciaMetodo[document.getElementById("elaboracion").value]*factorDescarb;
+  let pot,confAprox=false;
+  if(potenciaMode==="mgg"){pot=(parseFloat(document.getElementById("potenciaMgG").value)||100)/10}
+  else{const s=document.getElementById("potencia").value;if(s==="personalizado"){pot=parseFloat(document.getElementById("potenciaCustom").value)||10;confAprox=true}else{pot=parseFloat(s)}}
+  const gramosNecAnio=mgAnio/(pot*10*efTotal);
+  return {mgAnio,efTotal,pot,gramosNecAnio,confAprox};
+}
 
-  const elaboracion = document.getElementById("elaboracion").value;
-  const eficienciaTotal = eficienciaMetodo[elaboracion] * factorDescarb;
+function calcularConParams(params) {
+  // params: {modalidad, outdoorTipo, cantidadPlantas, macetaLitros (indoor override), ciclos, experiencia, margen, alturaLabel, provincia}
+  const nec = getInputsNecesidad();
+  const ciclos = params.modalidad==="outdoor" ? 1 : params.ciclos;
+  const gramosNecPorCiclo = nec.gramosNecAnio / ciclos;
+  const ie = params.experiencia;
+  const mg = params.margen;
+  let capacidadAnual=0, macetaUsada=null, fechaSiembra=null, avisoInsuficiente=null;
+  const cantidadPlantas = params.cantidadPlantas;
 
-  let potencia;
-  if (potenciaMode === "mgg") {
-    const mgG = parseFloat(document.getElementById("potenciaMgG").value) || 100;
-    potencia = mgG / 10;
-  } else {
-    const potenciaSel = document.getElementById("potencia").value;
-    if (potenciaSel === "personalizado") {
-      potencia = parseFloat(document.getElementById("potenciaCustom").value) || 10;
-      confianzaAprox = true;
+  if (params.modalidad==="indoor") {
+    // Si viene macetaLitros del simulador, usar esa; si no, calcular la óptima
+    let maceta;
+    if (params.macetaLitros) {
+      maceta = params.macetaLitros;
     } else {
-      potencia = parseFloat(potenciaSel);
+      const espacioSel=document.getElementById("espacioIndoor").value;
+      const espM2=espacioSel==="personalizada"?(parseFloat(document.getElementById("espacioLargo").value)||1)*(parseFloat(document.getElementById("espacioAncho").value)||1):parseFloat(espacioSel);
+      const lMax=(espM2*100)/cantidadPlantas;
+      maceta=MACETA_ESTANDAR[0];for(const l of MACETA_ESTANDAR)if(l<=lMax)maceta=l;
     }
-  }
+    macetaUsada=maceta;
+    const rpp=rendimientoPorLitro(maceta)*ie;
+    capacidadAnual=rpp*cantidadPlantas*(1-mg)*ciclos;
 
-  const gramosSecosNecesariosAnio = mgAnio / (potencia * 10 * eficienciaTotal);
-  const ciclosPorAno = modalidad === "outdoor" ? 1 : (parseFloat(document.getElementById("ciclosPorAno").value) || 1);
-  const gramosNecesariosPorCiclo = gramosSecosNecesariosAnio / ciclosPorAno;
-
-  const indiceExperiencia = parseFloat(document.getElementById("experiencia").value);
-  const margen = parseFloat(document.getElementById("margen").value);
-
-  let capacidadAnual = 0, cantidadPlantas = 0, macetaUsada = null, superficieM2 = 0;
-  let fechaSiembra = null, avisoInsuficiente = null, alturaLabel = null;
-
-  if (modalidad === "indoor") {
-    const espacioSel = document.getElementById("espacioIndoor").value;
-    const espacioM2 = espacioSel === "personalizada"
-      ? (parseFloat(document.getElementById("espacioLargo").value) || 1) * (parseFloat(document.getElementById("espacioAncho").value) || 1)
-      : parseFloat(espacioSel);
-    const cantidadMaxIndoor = parseFloat(document.getElementById("cantidadMaxPlantasIndoor").value) || 1;
-
-    // Indoor — árbol de decisión por restricciones (mismo patrón que outdoor-maceta, con ESPACIO en vez de TIEMPO)
-    const objetivoConMargenIndoor = gramosNecesariosPorCiclo / (1 - margen);
-    const objetivoPorPlantaIndoor = objetivoConMargenIndoor / cantidadMaxIndoor;
-    const macetaIdealIndoor = findMinLitrosParaObjetivo(objetivoPorPlantaIndoor, indiceExperiencia);
-    const rendimientoIdealIndoor = rendimientoPorLitro(macetaIdealIndoor) * indiceExperiencia;
-
-    if (rendimientoIdealIndoor < objetivoPorPlantaIndoor * 0.999) {
-      // restricción: RENDIMIENTO/PLANTAS — ni la maceta más grande razonable alcanza
-      macetaUsada = macetaIdealIndoor;
-      cantidadPlantas = cantidadMaxIndoor;
-      superficieM2 = (macetaUsada * cantidadPlantas) / 100;
-      capacidadAnual = rendimientoIdealIndoor * cantidadMaxIndoor * (1 - margen) * ciclosPorAno;
-      const plantasNecesarias = Math.ceil(objetivoConMargenIndoor / rendimientoIdealIndoor);
-      avisoInsuficiente = `Con ${cantidadMaxIndoor} plantas, ni la maceta más grande razonable (${Math.round(macetaIdealIndoor)} L) alcanza a cubrir el tratamiento. Subiendo a ${plantasNecesarias} plantas se cubre con esa misma maceta.`;
-
-    } else {
-      const cantidadQueEntraConIdeal = Math.max(1, Math.floor((espacioM2 * 100) / macetaIdealIndoor));
-
-      if (cantidadQueEntraConIdeal >= cantidadMaxIndoor) {
-        // RAMA A — el espacio alcanza para la maceta ideal
-        macetaUsada = macetaIdealIndoor;
-        cantidadPlantas = cantidadMaxIndoor;
-        superficieM2 = (macetaUsada * cantidadPlantas) / 100;
-        capacidadAnual = rendimientoIdealIndoor * cantidadMaxIndoor * (1 - margen) * ciclosPorAno;
-
-      } else {
-        // restricción activa: ESPACIO — la maceta ideal no entra, buscar la más grande que sí entra
-        const macetaMaxPorEspacio = (espacioM2 * 100) / cantidadMaxIndoor;
-        const produccionEspacio = rendimientoPorLitro(macetaMaxPorEspacio) * indiceExperiencia * cantidadMaxIndoor * (1 - margen) * ciclosPorAno;
-
-        macetaUsada = macetaMaxPorEspacio;
-        cantidadPlantas = cantidadMaxIndoor;
-        superficieM2 = espacioM2;
-        capacidadAnual = produccionEspacio;
-
-        if (capacidadAnual / gramosSecosNecesariosAnio < 0.90) {
-          // ni con la maceta máxima que entra en el espacio alcanza — probar sumar ciclos antes de rendirse
-          let resuelto = false;
-          for (let c = ciclosPorAno + 1; c <= 5; c++) {
-            const prodC = rendimientoPorLitro(macetaMaxPorEspacio) * indiceExperiencia * cantidadMaxIndoor * (1 - margen) * c;
-            if (prodC / gramosSecosNecesariosAnio >= 0.90) {
-              avisoInsuficiente = `Con tu espacio actual no alcanza a 1 ciclo, pero sumando ${c} ciclos por año sí cubrirías el tratamiento con esta misma cantidad de plantas.`;
-              resuelto = true;
-              break;
-            }
-          }
-          if (!resuelto) {
-            const espacioNecesario = (macetaIdealIndoor * cantidadMaxIndoor) / 100;
-            avisoInsuficiente = `Con tu espacio actual (${Math.round(espacioM2 * 100) / 100} m²) no alcanza, ni sumando ciclos. Para cubrir el tratamiento con ${cantidadMaxIndoor} plantas necesitarías aproximadamente ${Math.round(espacioNecesario * 100) / 100} m² (macetas de ${Math.round(macetaIdealIndoor)} L). Otra opción es reducir la cantidad de plantas y usar macetas más grandes, o revisar dosis/potencia con tu RT.`;
-          }
-        }
-      }
+    if(capacidadAnual/nec.gramosNecAnio<0.90){
+      let resuelto=false;
+      for(let c=ciclos+1;c<=5;c++){if(rpp*cantidadPlantas*(1-mg)*c/nec.gramosNecAnio>=0.90){avisoInsuficiente=`Con ${ciclos} ciclo${ciclos===1?"":"s"} no alcanza, pero sumando a ${c} ciclos por año sí cubrirías.`;resuelto=true;break}}
+      if(!resuelto)avisoInsuficiente="Con tu configuración actual no se llega a cubrir. Revisá con tu RT si es posible aumentar espacio, sumar ciclos o ajustar dosis.";
     }
 
+  } else if (params.outdoorTipo==="suelo") {
+    const alt = params.alturaLabel || "media";
+    const rBase=curveC[alt]*ie;
+    capacidadAnual=rBase*cantidadPlantas*(1-mg);
+    if(capacidadAnual/nec.gramosNecAnio<0.90) avisoInsuficiente=recomendarOutdoorSuelo(alt,cantidadPlantas,ie,mg,nec.gramosNecAnio);
+
   } else {
-    // outdoor
-    const provSel = document.getElementById("provincia");
-    const provOpt = provSel.options[provSel.selectedIndex];
-    const lat = parseFloat(provOpt.dataset.lat);
-    const region = provOpt.dataset.region;
+    // outdoor maceta
+    const provSel=document.getElementById("provincia");const po=provSel.options[provSel.selectedIndex];
+    const lat=parseFloat(po.dataset.lat),region=po.dataset.region;
+    const dispDay=fechaDisparoFloracion(lat,UMBRAL_FOTOPERIODO);
+    const objCM=gramosNecPorCiclo/(1-mg);const objPP=objCM/cantidadPlantas;
+    const hDay=heladaDayByRegion[region];const ventana=dispDay-hDay;
+    const macIdeal=findMinLitrosParaObjetivo(objPP,ie);
+    const rendIdeal=rendimientoPorLitro(macIdeal)*ie;
 
-    const disparoDay = fechaDisparoFloracion(lat, UMBRAL_FOTOPERIODO);
-
-    if (outdoorTipo === "suelo") {
-      const altura = document.getElementById("alturaFinal").value;
-      alturaLabel = altura;
-      cantidadPlantas = parseFloat(document.getElementById("cantidadPlantasSuelo").value) || 1;
-      const rendBase = curveC[altura];
-      superficieM2 = null;
-
-      const rendEsperado = rendBase * indiceExperiencia;
-      const produccionPotencial = rendEsperado * cantidadPlantas;
-      const produccionDisponible = produccionPotencial * (1 - margen);
-      capacidadAnual = produccionDisponible * ciclosPorAno;
-
-      if (capacidadAnual / gramosSecosNecesariosAnio < 0.90) {
-        avisoInsuficiente = recomendarOutdoorSuelo(altura, cantidadPlantas, indiceExperiencia, margen, gramosSecosNecesariosAnio);
-      }
-
+    if(rendIdeal<objPP*0.999){
+      macetaUsada=macIdeal;capacidadAnual=rendIdeal*cantidadPlantas*(1-mg);
+      const pNec=Math.ceil(objCM/rendIdeal);
+      avisoInsuficiente=`Con ${cantidadPlantas} plantas, ni la maceta más grande (${macIdeal} L) alcanza. Subiendo a ${pNec} plantas se cubre.`;
     } else {
-      // outdoor-maceta — árbol de decisión por restricciones
-      const cantidadMax = parseFloat(document.getElementById("cantidadMaxPlantas").value) || 1;
-      const objetivoConMargen = gramosNecesariosPorCiclo / (1 - margen);
-      const objetivoPorPlanta = objetivoConMargen / cantidadMax;
-      const heladaDay = heladaDayByRegion[region];
-      const ventanaReal = disparoDay - heladaDay;
-
-      // Paso 1-2: maceta ideal (la que cubriría todo, con margen ya incluido en el objetivo)
-      const macetaIdeal = findMinLitrosParaObjetivo(objetivoPorPlanta, indiceExperiencia);
-      const rendimientoIdealPosible = rendimientoPorLitro(macetaIdeal) * indiceExperiencia;
-
-      if (rendimientoIdealPosible < objetivoPorPlanta * 0.999) {
-        // restricción activa: RENDIMIENTO — ni la maceta más grande realista alcanza el objetivo por planta.
-        // El límite acá no es el tiempo, es que no hay más plantas para repartir la necesidad.
-        macetaUsada = macetaIdeal;
-        cantidadPlantas = cantidadMax;
-        superficieM2 = (macetaUsada * cantidadPlantas) / 100;
-        capacidadAnual = rendimientoIdealPosible * cantidadMax * (1 - margen) * ciclosPorAno;
-
-        const plantasNecesarias = Math.ceil(objetivoConMargen / rendimientoIdealPosible);
-        avisoInsuficiente = `Con ${cantidadMax} plantas, ni la maceta más grande razonable (${Math.round(macetaIdeal)} L) alcanza a cubrir el tratamiento — acá el límite no es el tiempo, es la cantidad de plantas. Subiendo a ${plantasNecesarias} plantas se cubre con esa misma maceta.`;
-
+      const semIdeal=semanasVegetativo(macIdeal);
+      if(semIdeal*7<=ventana){
+        macetaUsada=macIdeal;fechaSiembra=doyToDate(dispDay-Math.round(semIdeal*7));
+        capacidadAnual=rendIdeal*cantidadPlantas*(1-mg);
       } else {
-      const semanasIdeal = semanasVegetativo(macetaIdeal);
-
-      if (semanasIdeal * 7 <= ventanaReal) {
-        // RAMA A — el tiempo alcanza para la maceta ideal
-        macetaUsada = macetaIdeal;
-        cantidadPlantas = cantidadMax;
-        superficieM2 = (macetaUsada * cantidadPlantas) / 100;
-        const siembraDay = disparoDay - Math.round(semanasIdeal * 7);
-        fechaSiembra = doyToDate(siembraDay);
-
-        const produccionPotencial = rendimientoPorLitro(macetaIdeal) * indiceExperiencia * cantidadPlantas;
-        capacidadAnual = produccionPotencial * (1 - margen) * ciclosPorAno;
-
-      } else {
-        // restricción activa: TIEMPO — buscar la mayor maceta que sí entra en la ventana real
-        let macetaB = 3;
-        for (let l = 3; l <= 100; l += 0.5) {
-          if (semanasVegetativo(l) * 7 <= ventanaReal) macetaB = l; else break;
-        }
-        const produccionB = rendimientoPorLitro(macetaB) * indiceExperiencia * cantidadMax * (1 - margen);
-
-        if (produccionB >= gramosNecesariosPorCiclo) {
-          // RAMA B — maceta más chica, pero con el tiempo disponible alcanza igual
-          macetaUsada = macetaB;
-          cantidadPlantas = cantidadMax;
-          superficieM2 = (macetaUsada * cantidadPlantas) / 100;
-          const semanasB = semanasVegetativo(macetaB);
-          const siembraDay = disparoDay - Math.round(semanasB * 7);
-          fechaSiembra = doyToDate(siembraDay);
-          avisoInsuficiente = null;
-          capacidadAnual = produccionB * ciclosPorAno;
-
-        } else {
-          // restricción activa: RENDIMIENTO/PLANTAS — no alcanza ni con la maceta máxima que entra en el tiempo
-          macetaUsada = macetaB;
-          cantidadPlantas = cantidadMax;
-          superficieM2 = (macetaUsada * cantidadPlantas) / 100;
-          capacidadAnual = produccionB * ciclosPorAno;
-
-          const plantasNecesarias = Math.ceil(objetivoConMargen / (rendimientoPorLitro(macetaB) * indiceExperiencia));
-
-          avisoInsuficiente = `Con ${cantidadMax} plantas y el tiempo disponible en tu región, no cubrís el tratamiento (maceta máxima posible: ${macetaB} L). Dos caminos para resolverlo: `
-            + `(1) subir a ${plantasNecesarias} plantas manteniendo esta maceta, o `
-            + `(2) si no podés sumar plantas, sembrar antes en interior (aprox. agosto) y trasplantar afuera recién cuando termine el riesgo de helada en tu región — así ganás el tiempo que falta y podés usar la maceta ideal de ${Math.round(macetaIdeal * 10) / 10} L con tus ${cantidadMax} plantas actuales.`;
-        }
-      }
+        let macB=3;for(let l=3;l<=100;l+=0.5)if(semanasVegetativo(l)*7<=ventana)macB=l;else break;
+        const prodB=rendimientoPorLitro(macB)*ie*cantidadPlantas*(1-mg);
+        macetaUsada=macB;capacidadAnual=prodB;
+        if(prodB>=gramosNecPorCiclo){fechaSiembra=doyToDate(dispDay-Math.round(semanasVegetativo(macB)*7))}
+        else{const pN=Math.ceil(objCM/(rendimientoPorLitro(macB)*ie));avisoInsuficiente=`Con ${cantidadPlantas} plantas y el tiempo de tu región, no cubrís (maceta máx: ${Math.round(macB)} L). Opciones: (1) subir a ${pN} plantas, o (2) sembrar en interior (agosto) y trasplantar después de la helada con maceta de ${macIdeal} L.`}
       }
     }
   }
 
-  // Comparación y semáforo
-  const ratio = capacidadAnual / gramosSecosNecesariosAnio;
-  let semaforo, semClass;
-  if (ratio >= 1.20) { semaforo = "Sí, tu cultivo alcanza"; semClass = "sem-verde"; }
-  else if (ratio >= 0.90) { semaforo = "Justo — poco margen"; semClass = "sem-amarillo"; }
-  else { semaforo = "No alcanza con esta configuración"; semClass = "sem-rojo"; }
+  const ratio=capacidadAnual/nec.gramosNecAnio;
+  let semaforo,semClass,semEmoji;
+  if(ratio>=1.20){semaforo="Tu cultivo alcanza con buen margen";semClass="sem-verde";semEmoji="🟢"}
+  else if(ratio>=0.90){semaforo="Tu cultivo alcanza, pero con poco margen";semClass="sem-amarillo";semEmoji="🟡"}
+  else{semaforo="No alcanza con esta configuración";semClass="sem-rojo";semEmoji="🔴"}
 
-  const anchoRango = confianzaAprox ? 0.25 : 0.10;
-  const rangoMin = capacidadAnual * (1 - anchoRango);
-  const rangoMax = capacidadAnual * (1 + anchoRango);
-  const confianzaLabel = confianzaAprox ? "Estimación aproximada" : "Alta confianza";
+  const ancho=nec.confAprox?0.25:0.10;
+  const mgDisp=capacidadAnual*nec.pot*10*nec.efTotal;
+  const concEj=doseMode==="gotas"?(parseFloat(document.getElementById("concentracionMgMl").value)||30):30;
+  const frascos=Math.max(0,Math.floor(mgDisp/(concEj*30)));
 
-  // Frascos estimados
-  const mgDisponibles = capacidadAnual * potencia * 10 * eficienciaTotal;
-  const concentracionEjemplo = doseMode === "gotas"
-    ? (parseFloat(document.getElementById("concentracionMgMl").value) || 30)
-    : 30;
-  const mgPorFrasco = concentracionEjemplo * 30;
-  const frascos = Math.max(0, Math.floor(mgDisponibles / mgPorFrasco));
+  let sugerencia="";
+  if(ratio>=1.30&&cantidadPlantas>1){
+    const prodMenos=capacidadAnual/cantidadPlantas*(cantidadPlantas-1);
+    if(prodMenos/nec.gramosNecAnio>=0.90)sugerencia=`Podrías reducir a ${cantidadPlantas-1} planta${cantidadPlantas-1===1?"":"s"} manteniendo un margen aceptable.`;
+  } else if(ratio>=0.90&&ratio<1.10){sugerencia="El margen es ajustado. Conviene mantener una planta adicional de respaldo."}
 
-  renderResultado({
-    semaforo, semClass, confianzaLabel,
-    capacidadAnual, rangoMin, rangoMax,
-    gramosSecosNecesariosAnio,
-    modalidad, outdoorTipo, cantidadPlantas, macetaUsada, superficieM2, alturaLabel,
-    ciclosPorAno, fechaSiembra, avisoInsuficiente,
-    frascos, concentracionEjemplo
-  });
+  return {semaforo,semClass,semEmoji,confianzaLabel:nec.confAprox?"Estimación aproximada":"Alta confianza",
+    rangoMin:capacidadAnual*(1-ancho),rangoMax:capacidadAnual*(1+ancho),gramosNecAnio:nec.gramosNecAnio,
+    modalidad:params.modalidad,outdoorTipo:params.outdoorTipo,cantidadPlantas,macetaUsada,ciclos,
+    alturaLabel:params.alturaLabel,fechaSiembra,avisoInsuficiente,frascos,concEj,sugerencia,capacidadAnual,
+    experiencia:ie,margen:mg};
 }
 
 function renderResultado(r) {
-  const el = document.getElementById("resultado");
-  let configItems = [];
-  configItems.push(r.modalidad === "indoor" ? "Indoor" : `Outdoor (${r.outdoorTipo})`);
-  configItems.push(`${Math.round(r.cantidadPlantas)} planta${r.cantidadPlantas === 1 ? "" : "s"}`);
-  if (r.alturaLabel) {
-    const labels = { baja: "Altura baja", media: "Altura media", alta: "Altura alta" };
-    configItems.push(labels[r.alturaLabel]);
-  }
-  if (r.macetaUsada) configItems.push(`Maceta de ${Math.round(r.macetaUsada * 10) / 10} L`);
-  configItems.push(`${r.ciclosPorAno} ciclo${r.ciclosPorAno === 1 ? "" : "s"} por año`);
-  if (r.fechaSiembra) configItems.push(`Fecha de siembra estimada: ${r.fechaSiembra}`);
+  const configItems = [];
+  const icons = {modalidad:r.modalidad==="indoor"?"🏠":"🌿",plantas:"🌱",maceta:"🪴",ciclos:"🔄",fecha:"📅",altura:"📏"};
+  configItems.push({icon:icons.modalidad, text:r.modalidad==="indoor"?"Indoor":`Outdoor (${r.outdoorTipo})`});
+  configItems.push({icon:icons.plantas, text:`${Math.round(r.cantidadPlantas)} planta${r.cantidadPlantas===1?"":"s"}`});
+  if(r.alturaLabel){const lb={baja:"Altura baja",media:"Altura media",alta:"Altura alta"};configItems.push({icon:icons.altura,text:lb[r.alturaLabel]})}
+  if(r.macetaUsada)configItems.push({icon:icons.maceta,text:`Maceta de ${Math.round(r.macetaUsada)} L`});
+  configItems.push({icon:icons.ciclos,text:`${r.ciclos} ciclo${r.ciclos===1?"":"s"} por año`});
+  if(r.fechaSiembra)configItems.push({icon:icons.fecha,text:`Sembrar antes de: ${r.fechaSiembra}`});
 
-  let html = `
-    <div class="card">
-      <div class="semaforo ${r.semClass}">
-        <span>${r.semaforo}</span>
-        <span class="confianza">${r.confianzaLabel}</span>
-      </div>
-      ${r.avisoInsuficiente ? `<div class="aviso">${r.avisoInsuficiente}</div>` : ""}
-      <div class="metrics">
-        <div class="metric">
-          <div class="label">Producción esperada</div>
-          <div class="value">${Math.round(r.rangoMin)}–${Math.round(r.rangoMax)} g/año</div>
-        </div>
-        <div class="metric">
-          <div class="label">Tu tratamiento requiere</div>
-          <div class="value">${Math.round(r.gramosSecosNecesariosAnio)} g/año</div>
-        </div>
-      </div>
-      <ul class="config-list">
-        ${configItems.map(i => `<li>${i}</li>`).join("")}
-      </ul>
-      <p style="font-size:14px; margin-bottom:6px;">Con esta producción podrías elaborar aproximadamente <strong>${r.frascos} frascos de 30 ml a ${r.concentracionEjemplo} mg/ml</strong>.</p>
-      <a class="btn-formulador" href="https://formulador.matiasbucat.com.ar/?florDisponibleG=${Math.round(r.capacidadAnual)}" target="_blank" rel="noopener">Calcular formulación →</a>
+  // Simulador: opciones editables según modalidad
+  let simHTML = "";
+  if (r.modalidad==="indoor") {
+    simHTML = `
+    <div class="sim-box">
+      <div class="sim-title">¿Querés probar otra configuración?</div>
+      <div class="sim-row"><label>Plantas</label><input type="number" id="sim-plantas" value="${Math.round(r.cantidadPlantas)}" min="1" style="width:70px"></div>
+      <div class="sim-row"><label>Maceta (L)</label><select id="sim-maceta">${MACETA_ESTANDAR.map(l=>`<option value="${l}"${l===Math.round(r.macetaUsada)?" selected":""}>${l} L</option>`).join("")}</select></div>
+      <div class="sim-row"><label>Ciclos / año</label><input type="number" id="sim-ciclos" value="${r.ciclos}" min="1" max="5" style="width:70px"></div>
+      <div class="sim-row"><label>Experiencia</label><select id="sim-exp"><option value="0.6"${r.experiencia===0.6?" selected":""}>Novicio</option><option value="0.8"${r.experiencia===0.8?" selected":""}>Medio</option><option value="1.0"${r.experiencia===1.0?" selected":""}>Experto</option></select></div>
+      <div class="sim-buttons"><button class="btn-sim-calc" onclick="simular()">Actualizar resultado</button><button class="btn-sim-reset" onclick="restablecerOriginal()">Restablecer</button></div>
+    </div>`;
+  } else if (r.outdoorTipo==="suelo") {
+    simHTML = `
+    <div class="sim-box">
+      <div class="sim-title">¿Querés probar otra configuración?</div>
+      <div class="sim-row"><label>Plantas</label><input type="number" id="sim-plantas" value="${Math.round(r.cantidadPlantas)}" min="1" style="width:70px"></div>
+      <div class="sim-row"><label>Altura</label><select id="sim-altura"><option value="baja"${r.alturaLabel==="baja"?" selected":""}>Baja</option><option value="media"${r.alturaLabel==="media"?" selected":""}>Media</option><option value="alta"${r.alturaLabel==="alta"?" selected":""}>Alta</option></select></div>
+      <div class="sim-row"><label>Experiencia</label><select id="sim-exp"><option value="0.6"${r.experiencia===0.6?" selected":""}>Novicio</option><option value="0.8"${r.experiencia===0.8?" selected":""}>Medio</option><option value="1.0"${r.experiencia===1.0?" selected":""}>Experto</option></select></div>
+      <div class="sim-buttons"><button class="btn-sim-calc" onclick="simular()">Actualizar resultado</button><button class="btn-sim-reset" onclick="restablecerOriginal()">Restablecer</button></div>
+    </div>`;
+  } else {
+    simHTML = `
+    <div class="sim-box">
+      <div class="sim-title">¿Querés probar otra configuración?</div>
+      <div class="sim-row"><label>Plantas</label><input type="number" id="sim-plantas" value="${Math.round(r.cantidadPlantas)}" min="1" style="width:70px"></div>
+      <div class="sim-row"><label>Experiencia</label><select id="sim-exp"><option value="0.6"${r.experiencia===0.6?" selected":""}>Novicio</option><option value="0.8"${r.experiencia===0.8?" selected":""}>Medio</option><option value="1.0"${r.experiencia===1.0?" selected":""}>Experto</option></select></div>
+      <div class="sim-buttons"><button class="btn-sim-calc" onclick="simular()">Actualizar resultado</button><button class="btn-sim-reset" onclick="restablecerOriginal()">Restablecer</button></div>
+    </div>`;
+  }
+
+  // Comparación con original (solo en simulación)
+  let compareHTML = "";
+  if (r.esSimulacion && r.semaforoOriginal) {
+    const semOrd = {"sem-rojo":0,"sem-amarillo":1,"sem-verde":2};
+    const orig = semOrd[r.semaforoOriginal.semClass] || 0;
+    const actual = semOrd[r.semClass] || 0;
+    if (actual > orig) compareHTML = `<div class="sim-compare mejor">▲ Mejor que la recomendación original (${r.semaforoOriginal.semEmoji} ${r.semaforoOriginal.texto})</div>`;
+    else if (actual < orig) compareHTML = `<div class="sim-compare peor">▼ Esta configuración reduce el margen respecto de la recomendación inicial (${r.semaforoOriginal.semEmoji} ${r.semaforoOriginal.texto})</div>`;
+    else compareHTML = `<div class="sim-compare igual">Resultado equivalente a la recomendación inicial</div>`;
+  }
+
+  const configTitle = r.esSimulacion ? "Configuración simulada" : "Configuración recomendada";
+
+  document.getElementById("resultado").innerHTML = `
+  <div class="result-card">
+    <div class="semaforo-hero ${r.semClass}">
+      <span class="sem-emoji">${r.semEmoji}</span>
+      <span class="sem-headline">${r.semaforo}</span>
+      ${compareHTML}
+      <span class="confianza-badge">${r.confianzaLabel}</span>
     </div>
-  `;
-  el.innerHTML = html;
-  el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    <div class="result-body">
+      ${r.avisoInsuficiente?`<div class="result-section"><div class="aviso">${r.avisoInsuficiente}</div></div>`:""}
+      <div class="result-section"><h3>Producción vs necesidad</h3>
+        <div class="metrics-grid">
+          <div class="metric-box"><div class="m-label">Producción esperada</div><div class="m-value">${Math.round(r.rangoMin)}–${Math.round(r.rangoMax)} g/año</div></div>
+          <div class="metric-box"><div class="m-label">Tu tratamiento requiere</div><div class="m-value">${Math.round(r.gramosNecAnio)} g/año</div></div>
+        </div>
+      </div>
+      <div class="result-section"><h3>${configTitle}</h3>
+        <div class="config-grid">${configItems.map(i=>`<div class="config-item"><span class="config-icon">${i.icon}</span>${i.text}</div>`).join("")}</div>
+      </div>
+      ${r.sugerencia?`<div class="result-section"><div class="sugerencia-box"><div class="sug-title">💡 Recomendación</div><div class="sug-text">${r.sugerencia}</div></div></div>`:""}
+      <div class="result-section"><h3>Próximo paso</h3>
+        <p style="font-size:14px;color:#3a3d34;margin-bottom:10px">Con esta producción podrías elaborar aproximadamente <strong>${r.frascos} frascos de 30 ml a ${r.concEj} mg/ml</strong>.</p>
+        <a class="btn-formulador" href="https://formulador.matiasbucat.com.ar/?florDisponibleG=${Math.round(r.capacidadAnual)}" target="_blank" rel="noopener">Calcular formulación →</a>
+      </div>
+      ${simHTML}
+    </div>
+  </div>`;
+}
+
+function calcular() {
+  const ie = parseFloat(document.getElementById("experiencia").value);
+  const mg = parseFloat(document.getElementById("margen").value);
+  const ciclos = modalidad==="outdoor" ? 1 : (parseFloat(document.getElementById("ciclosPorAno").value)||1);
+  let cantPlantas, altLabel=null;
+
+  if (modalidad==="indoor") {
+    cantPlantas = parseFloat(document.getElementById("cantidadMaxPlantasIndoor").value)||1;
+  } else if (outdoorTipo==="suelo") {
+    cantPlantas = parseFloat(document.getElementById("cantidadPlantasSuelo").value)||1;
+    altLabel = document.getElementById("alturaFinal").value;
+  } else {
+    cantPlantas = parseFloat(document.getElementById("cantidadMaxPlantas").value)||1;
+  }
+
+  const r = calcularConParams({modalidad, outdoorTipo, cantidadPlantas:cantPlantas, ciclos, experiencia:ie, margen:mg, alturaLabel:altLabel});
+  r.esSimulacion = false;
+  resultadoOriginal = {modalidad, outdoorTipo, cantidadPlantas:cantPlantas, ciclos, experiencia:ie, margen:mg, alturaLabel:altLabel};
+  semaforoOriginalRef = {semClass: r.semClass, semEmoji: r.semEmoji, texto: r.semaforo};
+  renderResultado(r);
+  irAPaso(3);
+}
+
+function simular() {
+  const plantas = parseFloat(document.getElementById("sim-plantas").value)||1;
+  const ie = parseFloat(document.getElementById("sim-exp").value);
+  const mg = resultadoOriginal.margen;
+  let ciclos = resultadoOriginal.ciclos;
+  let macetaLitros = null;
+  let altLabel = resultadoOriginal.alturaLabel;
+
+  if (resultadoOriginal.modalidad==="indoor") {
+    ciclos = parseFloat(document.getElementById("sim-ciclos").value)||1;
+    macetaLitros = parseFloat(document.getElementById("sim-maceta").value);
+  } else if (resultadoOriginal.outdoorTipo==="suelo") {
+    altLabel = document.getElementById("sim-altura").value;
+  }
+
+  const r = calcularConParams({modalidad:resultadoOriginal.modalidad, outdoorTipo:resultadoOriginal.outdoorTipo,
+    cantidadPlantas:plantas, macetaLitros, ciclos, experiencia:ie, margen:mg, alturaLabel:altLabel});
+  r.esSimulacion = true;
+  r.semaforoOriginal = semaforoOriginalRef;
+  renderResultado(r);
+}
+
+function restablecerOriginal() {
+  const o = resultadoOriginal;
+  const r = calcularConParams(o);
+  r.esSimulacion = false;
+  renderResultado(r);
 }
 </script>
-</body>
-</html>
+</body></html>
