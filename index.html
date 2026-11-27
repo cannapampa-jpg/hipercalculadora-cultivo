@@ -1,9 +1,20 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-W60GLBD2T4"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-W60GLBD2T4');</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Hipercalculadora de cultivo | Cannabis medicinal</title>
+<meta name="description" content="Calculadora gratuita para planificar el autocultivo de cannabis medicinal: cuántas plantas y qué maceta necesitás según tu dosis, y cuándo sembrar en outdoor según tu provincia y sus heladas.">
+<meta name="author" content="Ing. Agr. Matías Bucat">
+<link rel="canonical" href="https://cultivo.matiasbucat.com.ar/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Hipercalculadora de cultivo · Cannabis medicinal">
+<meta property="og:description" content="¿Tu cultivo alcanza para tu tratamiento? Calculá plantas, maceta y fecha de siembra según tu dosis y tu provincia.">
+<meta property="og:url" content="https://cultivo.matiasbucat.com.ar/">
+<meta property="og:locale" content="es_AR">
 <link rel="icon" type="image/x-icon" href="favicon.ico">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
@@ -48,7 +59,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-s
 select,input[type=number]{width:100%;padding:10px 12px;border:1px solid #cfd2c8;border-radius:8px;font-size:14px;background:#fff;color:#23261f}
 .row{display:flex;gap:12px}.row>.field{flex:1}
 .toggle-group{display:flex;gap:6px}
-.toggle-opt{flex:1;border:1px solid #cfd2c8;border-radius:8px;padding:8px;text-align:center;cursor:pointer;font-size:13px;user-select:none;transition:all .15s}
+.toggle-opt{flex:1;border:1px solid #cfd2c8;border-radius:8px;padding:8px;text-align:center;cursor:pointer;font:inherit;font-size:13px;background:#fff;color:#23261f;user-select:none;transition:all .15s}
+.toggle-opt:focus-visible,.nav-buttons button:focus-visible,.btn-start:focus-visible{outline:2px solid #0f6e56;outline-offset:2px}
+.error-box{background:#fcebeb;border-left:3px solid #c0392b;border-radius:0 8px 8px 0;padding:10px 14px;font-size:13px;color:#501313;margin:0 0 16px}
+.error-box ul{margin:4px 0 0 18px}
+.pie-app{max-width:600px;margin:36px auto 0;padding-top:16px;border-top:1px solid #e2e4dd;text-align:center;font-size:12px;color:#5a5f52;line-height:1.7}
+.pie-app a{color:#0f6e56;font-weight:600;text-decoration:none}
+.pie-app a:hover{text-decoration:underline}
+.pie-app .cta{display:inline-block;margin-top:8px;padding:8px 14px;border:1px solid #0f6e56;border-radius:8px}
 .toggle-opt.active{border-color:#0f6e56;background:#e8f5ee;color:#085041;font-weight:600}
 .hidden{display:none!important}
 
@@ -82,6 +100,7 @@ select,input[type=number]{width:100%;padding:10px 12px;border:1px solid #cfd2c8;
 .config-item{display:flex;align-items:center;gap:8px;font-size:14px;padding:6px 0}
 .config-icon{font-size:16px;width:24px;text-align:center;flex-shrink:0}
 .aviso{background:#fcf0e8;border-left:3px solid #e8760a;border-radius:0 8px 8px 0;padding:12px 14px;font-size:13px;color:#633806;line-height:1.5}
+.aviso-rojo{background:#fcebeb;border-left-color:#c0392b;color:#501313}
 .sugerencia-box{background:#f0f4ff;border-left:3px solid #4a7aed;border-radius:0 8px 8px 0;padding:12px 14px}
 .sugerencia-box .sug-title{font-size:13px;font-weight:600;color:#2d5cc7;margin-bottom:4px}
 .sugerencia-box .sug-text{font-size:13px;color:#3a3d34;line-height:1.5}
@@ -111,7 +130,7 @@ select,input[type=number]{width:100%;padding:10px 12px;border:1px solid #cfd2c8;
 <div id="modal-overlay">
 <div class="modal-box">
 <h2>Aviso importante</h2>
-<p>Antes de generar el informe, tenga en cuenta que esta herramienta realiza únicamente estimaciones orientativas de planificación de cultivo a partir de los datos ingresados por el usuario y de un modelo de cálculo. Los resultados son orientativos y no constituyen una recomendación médica, agronómica ni legal, ni garantizan los rendimientos estimados.</p>
+<p>Antes de usar la herramienta, tenga en cuenta que realiza únicamente estimaciones orientativas de planificación de cultivo a partir de los datos ingresados por el usuario y de un modelo de cálculo. Los resultados son orientativos y no constituyen una recomendación médica, agronómica ni legal, ni garantizan los rendimientos estimados.</p>
 <p>La exactitud de los resultados depende de la información proporcionada por el usuario y de las condiciones reales de cultivo. La aplicación no verifica los datos ingresados ni reemplaza el criterio profesional o el control analítico.</p>
 <p>Esta herramienta está destinada exclusivamente a personas mayores de 18 años. El cultivo y el uso de cannabis con fines medicinales deben realizarse conforme a la normativa vigente, en el marco de la Ley N.º 27.350 y sus normas complementarias. La responsabilidad por el cumplimiento de dicha normativa corresponde exclusivamente al usuario.</p>
 <p>Al continuar, usted declara ser mayor de 18 años y haber leído y comprendido este aviso.</p>
@@ -148,7 +167,7 @@ select,input[type=number]{width:100%;padding:10px 12px;border:1px solid #cfd2c8;
 <select id="cannabinoide" onchange="actualizarLabelsCannabinoide()"><option value="CBD" selected>CBD</option><option value="THC">THC</option><option value="Otro">Otro / combinado</option></select></div>
 
 <div class="field"><label id="label-dosis">¿Qué dosis diaria de CBD tenés indicada?</label>
-<div class="toggle-group"><div class="toggle-opt active" id="opt-mg" onclick="setDoseMode('mg')">Tengo mg/día</div><div class="toggle-opt" id="opt-gotas" onclick="setDoseMode('gotas')">Tengo gotas y concentración</div></div></div>
+<div class="toggle-group"><button type="button" class="toggle-opt active" id="opt-mg" onclick="setDoseMode('mg')">Tengo mg/día</button><button type="button" class="toggle-opt" id="opt-gotas" onclick="setDoseMode('gotas')">Tengo gotas y concentración</button></div></div>
 
 <div id="bloque-mg" class="field"><label>Dosis (mg/día)</label><input type="number" id="mgDia" value="30" min="0" step="0.1"></div>
 <div id="bloque-gotas" class="hidden">
@@ -162,14 +181,15 @@ select,input[type=number]{width:100%;padding:10px 12px;border:1px solid #cfd2c8;
 <select id="elaboracion"><option value="aceite">Aceite artesanal (aceite de oliva)</option><option value="alcohol">Extracción con alcohol</option><option value="otro">Otro / todavía no lo sé</option></select></div>
 
 <div class="field"><label id="label-potencia-toggle">¿Cómo tenés el dato de contenido de CBD de tu flor?</label>
-<div class="toggle-group"><div class="toggle-opt active" id="opt-porcentaje" onclick="setPotenciaMode('porcentaje')">% aproximado</div><div class="toggle-opt" id="opt-mgg" onclick="setPotenciaMode('mgg')">Cromatografía (mg/g)</div></div></div>
+<div class="toggle-group"><button type="button" class="toggle-opt active" id="opt-porcentaje" onclick="setPotenciaMode('porcentaje')">% aproximado</button><button type="button" class="toggle-opt" id="opt-mgg" onclick="setPotenciaMode('mgg')">Cromatografía (mg/g)</button></div></div>
 
 <div id="bloque-porcentaje" class="field"><label id="label-potencia">Contenido de CBD de tu flor</label>
 <select id="potencia" onchange="togglePotenciaCustom()"><option value="5">5%</option><option value="8">8%</option><option value="10" selected>10%</option><option value="12">12%</option><option value="15">15%</option><option value="18">18%</option><option value="20">20%</option><option value="personalizado">Personalizado</option></select>
 <div id="bloque-potencia-custom" class="hidden" style="margin-top:8px"><input type="number" id="potenciaCustom" value="10" min="1" max="35" step="0.1"></div></div>
 <div id="bloque-mgg" class="field hidden"><label id="label-mgg">mg de CBD por gramo de flor</label><input type="number" id="potenciaMgG" value="100" min="1" max="350" step="1"></div>
 
-<div class="nav-buttons"><button class="btn-secondary" onclick="irAPaso(0)">← Volver</button><button class="btn-primary" onclick="irAPaso(2)">Siguiente →</button></div>
+<div id="error-paso1" class="error-box hidden" role="alert"></div>
+<div class="nav-buttons"><button class="btn-secondary" onclick="irAPaso(0)">← Volver</button><button class="btn-primary" onclick="siguientePaso1()">Siguiente →</button></div>
 </div>
 
 <!-- PASO 2 -->
@@ -184,7 +204,7 @@ select,input[type=number]{width:100%;padding:10px 12px;border:1px solid #cfd2c8;
 <div class="field-group">
 <div class="field-group-title">Modalidad y espacio</div>
 <div class="field"><label>¿Cómo vas a cultivar?</label>
-<div class="toggle-group"><div class="toggle-opt active" id="opt-indoor" onclick="setModalidad('indoor')">Indoor</div><div class="toggle-opt" id="opt-outdoor" onclick="setModalidad('outdoor')">Outdoor</div></div></div>
+<div class="toggle-group"><button type="button" class="toggle-opt active" id="opt-indoor" onclick="setModalidad('indoor')">Indoor</button><button type="button" class="toggle-opt" id="opt-outdoor" onclick="setModalidad('outdoor')">Outdoor</button></div></div>
 
 <div id="bloque-indoor">
 <div class="field"><label>Cantidad máxima de plantas</label><input type="number" id="cantidadMaxPlantasIndoor" value="4" min="1"></div>
@@ -195,7 +215,7 @@ select,input[type=number]{width:100%;padding:10px 12px;border:1px solid #cfd2c8;
 
 <div id="bloque-outdoor" class="hidden">
 <div class="field"><label>¿Dónde?</label>
-<div class="toggle-group"><div class="toggle-opt active" id="opt-suelo" onclick="setOutdoorTipo('suelo')">Suelo</div><div class="toggle-opt" id="opt-maceta-out" onclick="setOutdoorTipo('maceta')">Maceta</div></div></div>
+<div class="toggle-group"><button type="button" class="toggle-opt active" id="opt-suelo" onclick="setOutdoorTipo('suelo')">Suelo</button><button type="button" class="toggle-opt" id="opt-maceta-out" onclick="setOutdoorTipo('maceta')">Maceta</button></div></div>
 <div id="bloque-suelo"><div class="field"><label>Cantidad máxima de plantas</label><input type="number" id="cantidadPlantasSuelo" value="2" min="1"></div>
 <div class="field"><label>Altura final deseada de la planta</label><select id="alturaFinal"><option value="baja">Baja (~0,5–1 m)</option><option value="media" selected>Media (~1–1,8 m)</option><option value="alta">Alta (~1,8–3 m)</option></select></div></div>
 <div id="bloque-maceta-out" class="hidden"><div class="field"><label>Cantidad máxima de plantas disponibles</label><input type="number" id="cantidadMaxPlantas" value="3" min="1"></div></div>
@@ -214,10 +234,11 @@ select,input[type=number]{width:100%;padding:10px 12px;border:1px solid #cfd2c8;
 
 <div class="field-group" id="group-ciclos">
 <div class="field-group-title">Producción anual</div>
-<div class="field"><label>Ciclos de cultivo por año</label><input type="number" id="ciclosPorAno" value="1" min="1" max="5">
-<p class="hint" id="hint-ciclos-outdoor" class="hidden">Outdoor se calcula a 1 ciclo por año.</p></div>
+<div class="field"><label>Ciclos de cultivo por año</label><input type="number" id="ciclosPorAno" value="1" min="1" max="5" step="1">
+<p class="hint">Entre 1 y 5 ciclos por año.</p></div>
 </div>
 
+<div id="error-paso2" class="error-box hidden" role="alert"></div>
 <div class="nav-buttons"><button class="btn-secondary" onclick="irAPaso(1)">← Volver</button><button class="btn-primary" onclick="calcular()">Calcular</button></div>
 </div>
 
@@ -228,6 +249,11 @@ select,input[type=number]{width:100%;padding:10px 12px;border:1px solid #cfd2c8;
 <div class="nav-buttons" style="margin-top:20px"><button class="btn-secondary" onclick="irAPaso(1)">← Empezar de nuevo</button></div>
 <p class="disclaimer">Esta herramienta realiza cálculos orientativos basados en los datos ingresados por el usuario y en un modelo de estimación. Sus resultados tienen fines exclusivamente informativos y de planificación, y no constituyen una recomendación médica, agronómica ni legal. No reemplaza el criterio profesional ni el control analítico. El cultivo y el uso de cannabis deben realizarse conforme a la normativa vigente.</p>
 </div>
+
+<footer class="pie-app">
+Herramienta gratuita desarrollada por <a href="https://matiasbucat.com.ar/" target="_blank" rel="noopener">Ing. Agr. Matías Bucat</a> · <a href="https://matiasbucat.com.ar/herramientas.html" target="_blank" rel="noopener">Más herramientas</a><br>
+<a class="cta" href="https://matiasbucat.com.ar/clubes.html" target="_blank" rel="noopener">¿Tenés un club de cultivo o una asociación civil? Responsable Técnico REPROCANN →</a>
+</footer>
 
 </div>
 
@@ -250,7 +276,19 @@ const provincias = [
 ["San Luis",-33.3,"Cuyo"],["Santa Cruz",-51.6,"Patagonia"],["Santa Fe",-31.6,"Centro"],
 ["Santiago del Estero",-27.8,"NOA/NEA"],["Tierra del Fuego",-54.8,"Patagonia"],["Tucumán",-26.8,"NOA/NEA"]
 ];
-const heladaDayByRegion = {"NOA/NEA":278,"Centro":278,"Cuyo":293,"Patagonia":319};
+// Heladas por provincia (capital provincial). [última helada de primavera, primera helada de otoño]
+// en "día del año" contado desde el 1 de enero de la temporada (1-jul = 182; >365 = año siguiente).
+// Fechas "80% seguras": en 8 de cada 10 años la última helada ocurrió ANTES y la primera DESPUÉS.
+// Fuente: Tmin diaria 2005-2024 (reanálisis ERA5, Open-Meteo), umbral ≤3 °C calibrado contra las
+// fechas medias de primera helada del SMN 1991-2020 (La Plata, Paraná, Santa Rosa: diferencia 3-6 días).
+// 546 = en la mayoría de los años no hay helada de otoño antes del 30-jun.
+const HELADAS = {"Buenos Aires":[235,520],"CABA":[233,520],"Catamarca":[247,513],"Chaco":[204,545],"Chubut":[292,478],
+"Córdoba":[265,502],"Corrientes":[189,546],"Entre Ríos":[239,530],"Formosa":[187,546],"Jujuy":[259,505],"La Pampa":[272,488],
+"La Rioja":[236,529],"Mendoza":[266,502],"Misiones":[203,546],"Neuquén":[276,483],"Río Negro":[286,487],"Salta":[257,503],
+"San Juan":[264,502],"San Luis":[269,489],"Santa Cruz":[343,417],"Santa Fe":[234,527],"Santiago del Estero":[206,546],
+"Tierra del Fuego":[378,380],"Tucumán":[235,526]};
+// Semanas mínimas de floración (outdoor, fotoperiódicas) para estimar la cosecha. Ajustable.
+const SEMANAS_FLORACION = 8;
 
 // ==================== HELPERS ====================
 function interpolate(pts,x){if(x<=pts[0][0])return pts[0][1];if(x>=pts[pts.length-1][0])return pts[pts.length-1][1];for(let i=0;i<pts.length-1;i++){const[x1,y1]=pts[i],[x2,y2]=pts[i+1];if(x>=x1&&x<=x2)return y1+(y2-y1)*(x-x1)/(x2-x1)}}
@@ -268,12 +306,65 @@ function recomendarOutdoorSuelo(alt,cant,ie,mg,nec){
   for(let p=cant+1;p<=cant+20;p++)if(curveC[alt]*ie*p*(1-mg)/nec>=0.90)return`Con ${p} plantas en vez de ${cant} cubrirías el tratamiento.`;
   const idx=niv.indexOf(alt);
   for(let i=idx+1;i<niv.length;i++)if(curveC[niv[i]]*ie*cant*(1-mg)/nec>=0.90)return`Buscando un desarrollo ${niv[i]} en vez de ${alt} cubrirías el tratamiento.`;
-  return"No existe una configuración simple que cubra el tratamiento. Revisá dosis/potencia con tu RT.";
+  return"No existe una configuración simple que cubra el tratamiento. Revisá dosis y potencia con tu Responsable Técnico.";
+}
+
+// Indoor: mejor combinación plantas/maceta que entra en el espacio (máx. 100 L de sustrato por m²)
+function mejorIndoor(capL,maxP){
+  let best=null;
+  for(let p=1;p<=maxP;p++){
+    let mac=null;for(const l of MACETA_ESTANDAR)if(l*p<=capL+1e-9)mac=l;
+    if(!mac)break;
+    const prod=rendimientoPorLitro(mac)*p;
+    if(!best||prod>best.prod+1e-9)best={p,mac,prod};
+  }
+  return best;
+}
+function getEspacioM2(){
+  const s=document.getElementById("espacioIndoor").value;
+  return s==="personalizada"?(parseFloat(document.getElementById("espacioLargo").value)||0)*(parseFloat(document.getElementById("espacioAncho").value)||0):parseFloat(s);
+}
+const fmtM2=m=>(Math.round(m*100)/100).toString().replace(".",",");
+
+// Heladas de otoño: ¿llega la cosecha antes de la primera helada?
+function avisoHeladaOtono(provNombre,lat){
+  const h=HELADAS[provNombre];if(!h)return null;
+  const pri=h[1];if(pri>=540)return null;
+  const disp=fechaDisparoFloracion(lat,UMBRAL_FOTOPERIODO);if(!disp)return null;
+  const cosecha=disp+SEMANAS_FLORACION*7;
+  if(pri<=disp)return{nivel:"rojo",texto:`En ${provNombre} la primera helada de otoño suele llegar (hacia el ${doyToDate(pri)}) antes de que empiece la floración (${doyToDate(disp)}). Al aire libre las plantas no llegarían a cosecha: conviene cultivar en interior o en invernadero.`};
+  if(cosecha>pri)return{nivel:"rojo",texto:`Riesgo de helada antes de cosechar: en ${provNombre} la floración arranca cerca del ${doyToDate(disp)} y, con al menos ${SEMANAS_FLORACION} semanas de floración, la cosecha caería después del ${doyToDate(cosecha)}. La primera helada suele llegar alrededor del ${doyToDate(pri)}. Considerá genéticas de floración corta o autoflorecientes, o proteger el cultivo (invernadero o cobertura).`};
+  if(cosecha+14>pri)return{nivel:"amarillo",texto:`Margen justo con la helada de otoño: cosecha estimada desde el ${doyToDate(cosecha)} y primera helada habitual alrededor del ${doyToDate(pri)}. Seguí el pronóstico en el final de la floración.`};
+  return null;
 }
 
 // ==================== UI ====================
 function aceptarAviso(){document.getElementById("modal-overlay").classList.add("hidden");document.getElementById("app-content").classList.remove("bloqueado")}
 function cerrarApp(){document.body.innerHTML='<div style="max-width:500px;margin:80px auto;text-align:center;font-family:sans-serif;color:#3a3d34"><h2>Acceso cancelado</h2><p style="font-size:14px;color:#5a5f52">Para usar la herramienta es necesario aceptar el aviso.</p></div>'}
+
+// ==================== VALIDACIÓN ====================
+function num(id){const v=document.getElementById(id).value;return v===""?NaN:parseFloat(v)}
+function mostrarErrores(boxId,errs){const b=document.getElementById(boxId);if(!errs.length){b.classList.add("hidden");b.innerHTML="";return true}
+  b.innerHTML="<strong>Revisá estos datos:</strong><ul>"+errs.map(e=>`<li>${e}</li>`).join("")+"</ul>";b.classList.remove("hidden");b.scrollIntoView({behavior:"smooth",block:"center"});return false}
+function erroresPaso1(){
+  const e=[];
+  if(doseMode==="mg"){const m=num("mgDia");if(!(m>0))e.push("La dosis diaria tiene que ser mayor a 0 mg.");else if(m>5000)e.push("La dosis diaria parece demasiado alta (más de 5.000 mg/día). Revisá el dato.")}
+  else{if(!(num("gotasDia")>0))e.push("Las gotas por día tienen que ser más de 0.");if(!(num("concentracionMgMl")>0))e.push("La concentración del aceite tiene que ser mayor a 0 mg/ml.")}
+  const d=num("diasPorSemana");if(!(d>=1&&d<=7&&Number.isInteger(d)))e.push("Los días por semana tienen que ser un número entero entre 1 y 7.");
+  if(potenciaMode==="mgg"){const p=num("potenciaMgG");if(!(p>=1&&p<=350))e.push("Los mg por gramo de flor tienen que estar entre 1 y 350.")}
+  else if(document.getElementById("potencia").value==="personalizado"){const p=num("potenciaCustom");if(!(p>=0.5&&p<=35))e.push("El contenido de la flor tiene que estar entre 0,5% y 35%.")}
+  return e;
+}
+function erroresPaso2(){
+  const e=[];const ent=(id,txt)=>{const v=num(id);if(!(v>=1&&Number.isInteger(v)))e.push(txt+" tiene que ser un número entero de 1 o más.");else if(v>200)e.push(txt+" parece demasiado alta (más de 200).")};
+  if(modalidad==="indoor"){ent("cantidadMaxPlantasIndoor","La cantidad de plantas");
+    if(document.getElementById("espacioIndoor").value==="personalizada"){if(!(num("espacioLargo")>0&&num("espacioAncho")>0))e.push("El largo y el ancho del espacio tienen que ser mayores a 0.");else if(getEspacioM2()<0.05)e.push("El espacio es demasiado chico (menos de 0,05 m²): no entra ni una maceta de 5 L.")}
+    const c=num("ciclosPorAno");if(!(c>=1&&c<=5&&Number.isInteger(c)))e.push("Los ciclos por año tienen que ser un número entero entre 1 y 5.")}
+  else if(outdoorTipo==="suelo")ent("cantidadPlantasSuelo","La cantidad de plantas");
+  else ent("cantidadMaxPlantas","La cantidad de plantas");
+  return e;
+}
+function siguientePaso1(){if(mostrarErrores("error-paso1",erroresPaso1()))irAPaso(2)}
 
 function irAPaso(n){document.querySelectorAll('.wizard-step').forEach(s=>s.classList.remove('active'));['step-welcome','step-1','step-2','step-result'][n] && document.getElementById(['step-welcome','step-1','step-2','step-result'][n]).classList.add('active');window.scrollTo({top:0,behavior:'smooth'})}
 
@@ -323,18 +414,23 @@ function calcularConParams(params) {
   const ie = params.experiencia;
   const mg = params.margen;
   let capacidadAnual=0, macetaUsada=null, fechaSiembra=null, avisoInsuficiente=null;
-  const cantidadPlantas = params.cantidadPlantas;
+  let cantidadPlantas = params.cantidadPlantas;
+  const notas = []; // avisos extra: {nivel:"info"|"amarillo"|"rojo", texto}
+  let espM2 = null, provNombre = null, heladas = null;
 
   if (params.modalidad==="indoor") {
-    // Si viene macetaLitros del simulador, usar esa; si no, calcular la óptima
+    espM2 = getEspacioM2();
+    const capL = espM2*100;
     let maceta;
     if (params.macetaLitros) {
+      // Simulador: respeta lo elegido, pero avisa si no entra en el espacio
       maceta = params.macetaLitros;
+      if (maceta*cantidadPlantas > capL+1e-9) notas.push({nivel:"amarillo",texto:`${cantidadPlantas} plantas en macetas de ${maceta} L suman ${maceta*cantidadPlantas} L de sustrato, y en tu espacio (${fmtM2(espM2)} m²) entran hasta ${Math.round(capL)} L. El cálculo se hace igual, pero no es una configuración realista.`});
     } else {
-      const espacioSel=document.getElementById("espacioIndoor").value;
-      const espM2=espacioSel==="personalizada"?(parseFloat(document.getElementById("espacioLargo").value)||1)*(parseFloat(document.getElementById("espacioAncho").value)||1):parseFloat(espacioSel);
-      const lMax=(espM2*100)/cantidadPlantas;
-      maceta=MACETA_ESTANDAR[0];for(const l of MACETA_ESTANDAR)if(l<=lMax)maceta=l;
+      // Elige la combinación que más rinde sin superar las plantas declaradas ni el espacio
+      const best = mejorIndoor(capL, cantidadPlantas) || {p:1, mac:MACETA_ESTANDAR[0]};
+      if (best.p < cantidadPlantas) notas.push({nivel:"info",texto:`Usamos ${best.p} planta${best.p===1?"":"s"} en vez de ${cantidadPlantas}: en ${fmtM2(espM2)} m² es la combinación que más rinde (como máximo 100 L de sustrato por m²).`});
+      cantidadPlantas = best.p; maceta = best.mac;
     }
     macetaUsada=maceta;
     const rpp=rendimientoPorLitro(maceta)*ie;
@@ -343,9 +439,19 @@ function calcularConParams(params) {
     if(capacidadAnual/nec.gramosNecAnio<0.90){
       let resuelto=false;
       for(let c=ciclos+1;c<=5;c++){if(rpp*cantidadPlantas*(1-mg)*c/nec.gramosNecAnio>=0.90){avisoInsuficiente=`Con ${ciclos} ciclo${ciclos===1?"":"s"} no alcanza, pero sumando a ${c} ciclos por año sí cubrirías.`;resuelto=true;break}}
-      if(!resuelto)avisoInsuficiente="Con tu configuración actual no se llega a cubrir. Revisá con tu RT si es posible aumentar espacio, sumar ciclos o ajustar dosis.";
+      if(!resuelto)avisoInsuficiente="Con tu configuración actual no se llega a cubrir. Revisá con tu Responsable Técnico si es posible aumentar espacio, sumar ciclos o ajustar dosis.";
     }
 
+  } else {
+    // Outdoor (suelo o maceta): provincia, heladas y aviso de otoño
+    const provSel=document.getElementById("provincia");const po=provSel.options[provSel.selectedIndex];
+    provNombre=po.value;heladas=HELADAS[provNombre]||null;
+    const ao=avisoHeladaOtono(provNombre,parseFloat(po.dataset.lat));
+    if(ao)notas.push(ao);
+  }
+
+  if (params.modalidad==="indoor") {
+    // (resuelto arriba)
   } else if (params.outdoorTipo==="suelo") {
     const alt = params.alturaLabel || "media";
     const rBase=curveC[alt]*ie;
@@ -355,10 +461,10 @@ function calcularConParams(params) {
   } else {
     // outdoor maceta
     const provSel=document.getElementById("provincia");const po=provSel.options[provSel.selectedIndex];
-    const lat=parseFloat(po.dataset.lat),region=po.dataset.region;
+    const lat=parseFloat(po.dataset.lat);
     const dispDay=fechaDisparoFloracion(lat,UMBRAL_FOTOPERIODO);
     const objCM=gramosNecPorCiclo/(1-mg);const objPP=objCM/cantidadPlantas;
-    const hDay=heladaDayByRegion[region];const ventana=dispDay-hDay;
+    const hDay=HELADAS[po.value][0];const ventana=dispDay-hDay;
     const macIdeal=findMinLitrosParaObjetivo(objPP,ie);
     const rendIdeal=rendimientoPorLitro(macIdeal)*ie;
 
@@ -394,11 +500,18 @@ function calcularConParams(params) {
 
   let sugerencia="";
   if(ratio>=1.30&&cantidadPlantas>1){
-    const prodMenos=capacidadAnual/cantidadPlantas*(cantidadPlantas-1);
-    if(prodMenos/nec.gramosNecAnio>=0.90)sugerencia=`Podrías reducir a ${cantidadPlantas-1} planta${cantidadPlantas-1===1?"":"s"} manteniendo un margen aceptable.`;
+    if(params.modalidad==="indoor"&&!params.macetaLitros){
+      // con menos plantas se puede usar maceta más grande: recalcular la mejor combinación
+      const alt=mejorIndoor(espM2*100,cantidadPlantas-1);
+      if(alt&&alt.prod*params.experiencia*(1-mg)*ciclos/nec.gramosNecAnio>=0.90)sugerencia=`Podrías bajar a ${alt.p} planta${alt.p===1?"":"s"} en macetas de ${alt.mac} L manteniendo un margen aceptable.`;
+    } else {
+      const prodMenos=capacidadAnual/cantidadPlantas*(cantidadPlantas-1);
+      if(prodMenos/nec.gramosNecAnio>=0.90)sugerencia=`Podrías reducir a ${cantidadPlantas-1} planta${cantidadPlantas-1===1?"":"s"} manteniendo un margen aceptable.`;
+    }
   } else if(ratio>=0.90&&ratio<1.10){sugerencia="El margen es ajustado. Conviene mantener una planta adicional de respaldo."}
 
-  return {semaforo,semClass,semEmoji,confianzaLabel:nec.confAprox?"Estimación aproximada":"Alta confianza",
+  return {semaforo,semClass,semEmoji,confianzaLabel:nec.confAprox?"Rango ±25% (potencia estimada)":"Rango ±10%",
+    notas,provNombre,heladas,potMgG:nec.pot*10,
     rangoMin:capacidadAnual*(1-ancho),rangoMax:capacidadAnual*(1+ancho),gramosNecAnio:nec.gramosNecAnio,
     modalidad:params.modalidad,outdoorTipo:params.outdoorTipo,cantidadPlantas,macetaUsada,ciclos,
     alturaLabel:params.alturaLabel,fechaSiembra,avisoInsuficiente,frascos,concEj,sugerencia,capacidadAnual,
@@ -414,6 +527,8 @@ function renderResultado(r) {
   if(r.macetaUsada)configItems.push({icon:icons.maceta,text:`Maceta de ${Math.round(r.macetaUsada)} L`});
   configItems.push({icon:icons.ciclos,text:`${r.ciclos} ciclo${r.ciclos===1?"":"s"} por año`});
   if(r.fechaSiembra)configItems.push({icon:icons.fecha,text:`Sembrar antes de: ${r.fechaSiembra}`});
+  if(r.heladas){configItems.push({icon:"❄️",text:`Última helada habitual: ${doyToDate(r.heladas[0])}`});
+    configItems.push({icon:"❄️",text:r.heladas[1]>=540?"Heladas de otoño: poco frecuentes":`Primera helada habitual: ${doyToDate(r.heladas[1])}`})}
 
   // Simulador: opciones editables según modalidad
   let simHTML = "";
@@ -469,6 +584,7 @@ function renderResultado(r) {
     </div>
     <div class="result-body">
       ${r.avisoInsuficiente?`<div class="result-section"><div class="aviso">${r.avisoInsuficiente}</div></div>`:""}
+      ${(r.notas||[]).map(n=>`<div class="result-section"><div class="${n.nivel==="info"?"sugerencia-box":n.nivel==="rojo"?"aviso aviso-rojo":"aviso"}">${n.nivel==="info"?`<div class="sug-text">${n.texto}</div>`:n.texto}</div></div>`).join("")}
       <div class="result-section"><h3>Producción vs necesidad</h3>
         <div class="metrics-grid">
           <div class="metric-box"><div class="m-label">Producción esperada</div><div class="m-value">${Math.round(r.rangoMin)}–${Math.round(r.rangoMax)} g/año</div></div>
@@ -481,7 +597,7 @@ function renderResultado(r) {
       ${r.sugerencia?`<div class="result-section"><div class="sugerencia-box"><div class="sug-title">💡 Recomendación</div><div class="sug-text">${r.sugerencia}</div></div></div>`:""}
       <div class="result-section"><h3>Próximo paso</h3>
         <p style="font-size:14px;color:#3a3d34;margin-bottom:10px">Con esta producción podrías elaborar aproximadamente <strong>${r.frascos} frascos de 30 ml a ${r.concEj} mg/ml</strong>.</p>
-        <a class="btn-formulador" href="https://formulador.matiasbucat.com.ar/?florDisponibleG=${Math.round(r.capacidadAnual)}" target="_blank" rel="noopener">Calcular formulación →</a>
+        <a class="btn-formulador" href="https://formulador.matiasbucat.com.ar/?florDisponibleG=${Math.round(r.capacidadAnual)}${document.getElementById("cannabinoide").value!=="Otro"?`&cannabinoide=${document.getElementById("cannabinoide").value}&potenciaMgG=${Math.round(r.potMgG*10)/10}`:""}" target="_blank" rel="noopener">Calcular formulación →</a>
       </div>
       ${simHTML}
     </div>
@@ -489,6 +605,8 @@ function renderResultado(r) {
 }
 
 function calcular() {
+  if(!mostrarErrores("error-paso1",erroresPaso1())){irAPaso(1);setTimeout(()=>mostrarErrores("error-paso1",erroresPaso1()),400);return}
+  if(!mostrarErrores("error-paso2",erroresPaso2()))return;
   const ie = parseFloat(document.getElementById("experiencia").value);
   const mg = parseFloat(document.getElementById("margen").value);
   const ciclos = modalidad==="outdoor" ? 1 : (parseFloat(document.getElementById("ciclosPorAno").value)||1);
@@ -509,10 +627,12 @@ function calcular() {
   semaforoOriginalRef = {semClass: r.semClass, semEmoji: r.semEmoji, texto: r.semaforo};
   renderResultado(r);
   irAPaso(3);
+  try{gtag('event','calculo_cultivo',{modalidad:modalidad==="indoor"?"indoor":"outdoor_"+outdoorTipo,resultado:r.semClass.replace("sem-",""),provincia:r.provNombre||"-"})}catch(e){}
 }
 
 function simular() {
-  const plantas = parseFloat(document.getElementById("sim-plantas").value)||1;
+  const plantas = Math.min(200,Math.max(1,Math.round(parseFloat(document.getElementById("sim-plantas").value)||1)));
+  document.getElementById("sim-plantas").value = plantas;
   const ie = parseFloat(document.getElementById("sim-exp").value);
   const mg = resultadoOriginal.margen;
   let ciclos = resultadoOriginal.ciclos;
@@ -520,7 +640,8 @@ function simular() {
   let altLabel = resultadoOriginal.alturaLabel;
 
   if (resultadoOriginal.modalidad==="indoor") {
-    ciclos = parseFloat(document.getElementById("sim-ciclos").value)||1;
+    ciclos = Math.min(5,Math.max(1,Math.round(parseFloat(document.getElementById("sim-ciclos").value)||1)));
+    document.getElementById("sim-ciclos").value = ciclos;
     macetaLitros = parseFloat(document.getElementById("sim-maceta").value);
   } else if (resultadoOriginal.outdoorTipo==="suelo") {
     altLabel = document.getElementById("sim-altura").value;

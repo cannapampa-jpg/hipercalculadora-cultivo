@@ -99,7 +99,20 @@ si (semanas_vegetativo × 7) > ventana_real:
 si no:
     fecha_siembra = fecha_disparo_floración − semanas_vegetativo
 ```
-- `fecha_fin_riesgo_helada`: tabla fija de 4 valores (NOA/NEA y Centro = principios de octubre, Cuyo = mediados-fines de octubre, Patagonia = noviembre-diciembre)
+- `fecha_fin_riesgo_helada`: **por provincia** (capital provincial), fecha de última helada "80% segura" (en 8 de cada 10 años la última helada ocurrió antes). Reemplaza la tabla anterior de 4 macrorregiones (nov-2026).
+
+### 7b. Helada de otoño (Outdoor suelo y maceta) — aviso, no cambia el cálculo
+
+```
+cosecha_estimada = fecha_disparo_floración + SEMANAS_FLORACION × 7      (SEMANAS_FLORACION = 8, mínimo)
+primera_helada   = fecha de primera helada "80% segura" de la provincia (en 8 de cada 10 años llegó después)
+
+si primera_helada ≤ fecha_disparo_floración → 🔴 outdoor no viable (helada antes de empezar a florecer)
+si cosecha_estimada > primera_helada        → 🔴 riesgo de helada antes de cosechar
+si cosecha_estimada + 14 días > primera_helada → 🟡 margen justo
+```
+
+**Fuente de las fechas de helada:** temperatura mínima diaria 2005-2024 (reanálisis ERA5 vía Open-Meteo) en cada capital provincial, umbral Tmin ≤ 3 °C. El reanálisis subestima las heladas de noches despejadas; el umbral de 3 °C se calibró contra las fechas medias de primera helada del SMN 1991-2020 (La Plata 11-jun, Paraná 27-jun, Santa Rosa 11-may), con diferencias de 3 a 6 días. Tabla completa: `heladas-por-provincia-2005-2024.csv`. Limitación: Santiago del Estero y el NEA probablemente quedan con menos heladas que las reales.
 
 ---
 
